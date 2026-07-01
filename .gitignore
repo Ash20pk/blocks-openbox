@@ -1,0 +1,32 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+*.pytest_cache/
+.coverage
+coverage.xml
+htmlcov/
+
+# Environments
+.venv/
+.venv311/
+.env
+.env.*
+!.env.example
+.python-version
+
+# IDEs/OS
+.vscode/
+.idea/
+*.iml
+.DS_Store
+Thumbs.db
+
+# Node
+node_modules/
+
+# Build artifacts
+build/
+dist/
+*.egg-info/

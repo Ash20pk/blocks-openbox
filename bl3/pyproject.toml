@@ -1,0 +1,31 @@
+[project]
+name = "openbox-governed-blocks-agent"
+version = "1.0.0"
+description = "Blocks Network chat agent with full OpenBox governance via LangGraph"
+requires-python = ">=3.11"
+dependencies = [
+    # Blocks Network SDK
+    "blocks-network",
+
+    # LangGraph + LangChain
+    "langgraph>=0.2",
+    "langchain-core>=0.3",
+    "langchain-openai>=0.1",
+
+    # OpenBox LangGraph SDK
+    "openbox-langgraph-sdk-python",
+
+    # Utilities
+    "python-dotenv>=1.0.0",
+
+    # Web API + server for local UI
+    "fastapi>=0.111.0",
+    "uvicorn[standard]>=0.30.0",
+]
+
+[tool.setuptools]
+py-modules = ["handler", "responses_model"]
+
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"

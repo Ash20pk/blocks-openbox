@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>OpenBox Governed Chat</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+  <div id="app">
+    <header class="app-header">
+      <div class="brand">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect x="3" y="3" width="18" height="18" rx="4" ry="4" stroke="#7dd3fc" stroke-width="2"/>
+          <path d="M7 12h10" stroke="#7dd3fc" stroke-width="2" stroke-linecap="round"/>
+          <path d="M12 7v10" stroke="#7dd3fc" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+        <span>OpenBox Governed Chat</span>
+      </div>
+      <div class="meta">
+        <span class="pill">Governed</span>
+        <span class="sep">•</span>
+        <a href="https://dashboard.openbox.ai" target="_blank">OpenBox Dashboard</a>
+      </div>
+    </header>
+
+    <main class="chat">
+      <div id="messages" class="messages"></div>
+      <form id="chat-form" class="composer">
+        <input id="input" type="text" placeholder="Type a message..." autocomplete="off" />
+        <button id="send" type="submit">Send</button>
+      </form>
+    </main>
+
+    <footer class="app-footer">
+      <div>LangGraph + OpenAI • OpenBox governance</div>
+      <div id="session">Session: <span id="sid">(new)</span></div>
+    </footer>
+  </div>
+
+  <script>
+    const elMessages = document.getElementById('messages');
+    const elForm = document.getElementById('chat-form');
+    const elInput = document.getElementById('input');
+    const elSend = document.getElementById('send');
+    const elSid = document.getElementById('sid');
+
+    let sessionId = null;
+
+    function addMessage(role, text) {
+      const wrap = document.createElement('div');
+      wrap.className = `msg ${role}`;
+      const bubble = document.createElement('div');
+      bubble.className = 'bubble';
+      bubble.innerText = text;
+      wrap.appendChild(bubble);
+      elMessages.appendChild(wrap);
+      elMessages.scrollTop = elMessages.scrollHeight;
+    }
+
+    async function send(text) {
+      elInput.value = '';
+      elInput.disabled = true;
+      elSend.disabled = true;
+
+      addMessage('user', text);
+
+      try {
+        const res = await fetch('/chat', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ text, sessionId }),
+        });
+        if (!res.ok) {
+          const err = await res.text();
+          throw new Error(err || `HTTP ${res.status}`);
+        }
+        const data = await res.json();
+        sessionId = data.sessionId || sessionId;
+        elSid.textContent = sessionId || '(new)';
+        addMessage('assistant', data.reply || '[no reply]');
+      } catch (e) {
+        addMessage('error', 'Error: ' + (e.message || e));
+      } finally {
+        elInput.disabled = false;
+        elSend.disabled = false;
+        elInput.focus();
+      }
+    }
+
+    elForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const text = elInput.value.trim();
+      if (!text) return;
+      send(text);
+    });
+
+    // Greet
+    addMessage('assistant', 'Hi! I\'m an OpenBox governed chat agent. How can I help?');
+    elInput.focus();
+  </script>
+</body>
+</html>

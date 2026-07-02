@@ -11,7 +11,7 @@ import time
 from dotenv import load_dotenv
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 from langchain_core.messages import HumanMessage
@@ -61,8 +61,22 @@ async def health() -> Dict[str, Any]:
     return {"ok": True}
 
 
+def _extract_reply(result: Dict[str, Any]) -> str:
+    messages = result.get("messages", [])
+    reply: str = ""
+    if messages:
+        last = messages[-1]
+        reply = last.content if hasattr(last, "content") else str(last)
+        if isinstance(reply, list):
+            reply = " ".join(
+                p.get("text", "") if isinstance(p, dict) else str(p)
+                for p in reply
+            )
+    return reply
+
+
 @app.post("/chat")
-async def chat(req: ChatIn) -> Dict[str, Any]:
+async def chat(req: ChatIn) -> StreamingResponse:
     text = (req.text or "").strip()
     if not text:
         raise HTTPException(status_code=400, detail="Missing 'text' in request body")
@@ -85,7 +99,6 @@ async def chat(req: ChatIn) -> Dict[str, Any]:
 
     governed = session["handler"]
 
-    # Invoke LangGraph via governed handler
     # Custom span to mark incoming user signal
     with _tracer.start_as_current_span("SignalReceived") as span:
         span.set_attribute("openbox.event_type", "SignalReceived")
@@ -96,45 +109,63 @@ async def chat(req: ChatIn) -> Dict[str, Any]:
         preview = text if len(text) <= 200 else text[:200] + "…"
         span.set_attribute("message.preview", preview)
 
-    result = await governed.ainvoke(
-        {"messages": [HumanMessage(content=text)]},
-        config={"configurable": {"thread_id": session_id}},
-    )
+    # Server-Sent Events: stream interim governance status (e.g. approval
+    # pending) to the UI, then the final reply. This keeps a single open
+    # connection while OpenBox is polled for a HITL approval decision.
+    queue: "asyncio.Queue[Optional[Dict[str, Any]]]" = asyncio.Queue()
 
-    # Extract reply
-    messages = result.get("messages", [])
-    reply: str = ""
-    if messages:
-        last = messages[-1]
-        reply = last.content if hasattr(last, "content") else str(last)
-        if isinstance(reply, list):
-            reply = " ".join(
-                p.get("text", "") if isinstance(p, dict) else str(p)
-                for p in reply
+    async def status_cb(evt: Dict[str, Any]) -> None:
+        await queue.put({"kind": "status", **evt})
+
+    async def run() -> None:
+        try:
+            result = await governed.ainvoke(
+                {"messages": [HumanMessage(content=text)]},
+                config={"configurable": {"thread_id": session_id}},
+                status_cb=status_cb,
             )
+            reply = _extract_reply(result)
+            blocked = bool(result.get("openbox_blocked"))
+            verdict = result.get("openbox_verdict")
+            reason = result.get("openbox_reason")
+            turn_time_ms = int((time.monotonic() - turn_t0) * 1000)
+            session["last_turn_at"] = __import__("datetime").datetime.now(
+                __import__("datetime").timezone.utc
+            ).isoformat()
+            await queue.put({
+                "kind": "final",
+                "ok": True,
+                "reply": reply,
+                "blocked": blocked,
+                "verdict": verdict,
+                "reason": reason,
+                "sessionId": session_id,
+                "turn": turn,
+                "turn_time_ms": turn_time_ms,
+            })
+        except Exception as exc:  # noqa: BLE001
+            log.exception("[ui] Session=%s turn=%d error: %s", session_id, turn, exc)
+            await queue.put({"kind": "error", "error": str(exc) or "Internal error"})
+        finally:
+            await queue.put(None)  # sentinel
 
-    # Governance timing metadata
-    elapsed_ms = int((time.monotonic() - session.get("created_t0", turn_t0)) * 1000)
-    session["last_turn_at"] = __import__("datetime").datetime.now(__import__("datetime").timezone.utc).isoformat()
-    turn_time_ms = int((time.monotonic() - turn_t0) * 1000)
+    async def event_stream():
+        task = asyncio.create_task(run())
+        try:
+            while True:
+                item = await queue.get()
+                if item is None:
+                    break
+                yield f"data: {json.dumps(item)}\n\n"
+        finally:
+            if not task.done():
+                task.cancel()
 
-    payload = {
-        "ok": True,
-        "reply": reply,
-        "sessionId": session_id,
-        "turn": turn,
-        "governance": {
-            "governed": True,
-            "agent_did": os.getenv("OPENBOX_AGENT_DID"),
-            "openbox_url": os.getenv("OPENBOX_URL"),
-            "span_sent": True,
-            "session_started_at": session.get("created_at"),
-            "session_uptime_ms": elapsed_ms,
-            "turn_time_ms": turn_time_ms,
-        },
-    }
-
-    return payload
+    return StreamingResponse(
+        event_stream(),
+        media_type="text/event-stream",
+        headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"},
+    )
 
 
 if __name__ == "__main__":

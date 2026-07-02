@@ -59,6 +59,36 @@
       wrap.appendChild(bubble);
       elMessages.appendChild(wrap);
       elMessages.scrollTop = elMessages.scrollHeight;
+      return wrap;
+    }
+
+    // A live "assistant is working" bubble: animated dots by default, or a
+    // status label (e.g. waiting for OpenBox approval) when provided.
+    function addTyping() {
+      const wrap = document.createElement('div');
+      wrap.className = 'msg assistant typing';
+      const bubble = document.createElement('div');
+      bubble.className = 'bubble';
+      bubble.innerHTML = '<span class="dots"><i></i><i></i><i></i></span>';
+      wrap.appendChild(bubble);
+      elMessages.appendChild(wrap);
+      elMessages.scrollTop = elMessages.scrollHeight;
+      return wrap;
+    }
+
+    function setTypingStatus(wrap, text) {
+      if (!wrap) return;
+      const bubble = wrap.querySelector('.bubble');
+      if (!bubble) return;
+      bubble.classList.add('status');
+      bubble.innerHTML = '<span class="dots"><i></i><i></i><i></i></span>'
+        + '<span class="status-text"></span>';
+      bubble.querySelector('.status-text').innerText = text;
+      elMessages.scrollTop = elMessages.scrollHeight;
+    }
+
+    function removeTyping(wrap) {
+      if (wrap && wrap.parentNode) wrap.parentNode.removeChild(wrap);
     }
 
     async function send(text) {
@@ -67,6 +97,7 @@
       elSend.disabled = true;
 
       addMessage('user', text);
+      const typing = addTyping();
 
       try {
         const res = await fetch('/chat', {
@@ -74,15 +105,52 @@
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ text, sessionId }),
         });
-        if (!res.ok) {
-          const err = await res.text();
+        if (!res.ok || !res.body) {
+          const err = await res.text().catch(() => '');
           throw new Error(err || `HTTP ${res.status}`);
         }
-        const data = await res.json();
-        sessionId = data.sessionId || sessionId;
-        elSid.textContent = sessionId || '(new)';
-        addMessage('assistant', data.reply || '[no reply]');
+
+        const reader = res.body.getReader();
+        const decoder = new TextDecoder();
+        let buffer = '';
+        let gotFinal = false;
+
+        while (true) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          buffer += decoder.decode(value, { stream: true });
+
+          const chunks = buffer.split('\n\n');
+          buffer = chunks.pop();
+          for (const chunk of chunks) {
+            const line = chunk.replace(/^data:\s?/, '').trim();
+            if (!line) continue;
+            let evt;
+            try { evt = JSON.parse(line); } catch { continue; }
+
+            if (evt.kind === 'status') {
+              setTypingStatus(typing, evt.message || 'Working…');
+            } else if (evt.kind === 'final') {
+              sessionId = evt.sessionId || sessionId;
+              elSid.textContent = sessionId || '(new)';
+              removeTyping(typing);
+              const isBlocked = evt.blocked || (evt.verdict && (evt.verdict === 'block' || evt.verdict === 'halt'));
+              const text = isBlocked ? (evt.reason ? `Blocked by OpenBox policy: ${evt.reason}` : 'Blocked by OpenBox policy') : (evt.reply || '[no reply]');
+              addMessage(isBlocked ? 'blocked' : 'assistant', text);
+              gotFinal = true;
+            } else if (evt.kind === 'error') {
+              removeTyping(typing);
+              addMessage('error', 'Error: ' + (evt.error || 'Internal error'));
+              gotFinal = true;
+            }
+          }
+        }
+        if (!gotFinal) {
+          removeTyping(typing);
+          addMessage('error', 'Error: connection closed before a reply');
+        }
       } catch (e) {
+        removeTyping(typing);
         addMessage('error', 'Error: ' + (e.message || e));
       } finally {
         elInput.disabled = false;

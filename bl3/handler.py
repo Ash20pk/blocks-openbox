@@ -68,7 +68,13 @@ from openbox_langgraph.langgraph_handler import (
     _RunBufferManager,
     _GuardrailsCallbackHandler,
 )
-from openbox_langgraph.errors import GovernanceBlockedError, GovernanceHaltError, GuardrailsValidationError
+from openbox_langgraph.errors import (
+    GovernanceBlockedError,
+    GovernanceHaltError,
+    GuardrailsValidationError,
+    ApprovalRejectedError,
+    ApprovalExpiredError,
+)
 from openbox_langgraph.hitl import poll_until_decision, HITLPollParams
 
 # ── OpenTelemetry (custom spans) ───────────────────────────────────────────────
@@ -236,6 +242,7 @@ async def _create_governed_handler(session_id: str):
             run_id: str,
             thread_id: str,
             llm_activity_map: dict[str, str] | None = None,
+            status_cb=None,
         ) -> None:
             super().__init__()
             self._client = client
@@ -244,6 +251,10 @@ async def _create_governed_handler(session_id: str):
             self._run_id = run_id
             self._thread_id = thread_id
             self._llm_activity_map = llm_activity_map if llm_activity_map is not None else {}
+            self._status_cb = status_cb
+            # Track the latest governance decision so we can surface it in the result
+            self._last_verdict: str | None = None
+            self._last_reason: str | None = None
 
         async def on_chat_model_start(
             self,
@@ -310,6 +321,16 @@ async def _create_governed_handler(session_id: str):
             verdict = getattr(response, "verdict", None) or getattr(response, "decision", None)
             verdict = verdict.lower() if isinstance(verdict, str) else verdict
             reason = getattr(response, "reason", None)
+            # Persist the latest decision for this turn
+            self._last_verdict = verdict
+            self._last_reason = reason
+
+            # Always log the live OpenBox verdict for this prompt so it is clear
+            # whether a turn was allowed, blocked, or sent for approval.
+            _log.info(
+                "[OpenBox] llm_call verdict=%s reason=%s prompt=%r",
+                verdict, reason, (last_human or "")[:100],
+            )
 
             # Enforce BLOCK / HALT verdicts: stop the LLM call entirely so no
             # model output is ever produced for a policy-blocked prompt.
@@ -322,6 +343,15 @@ async def _create_governed_handler(session_id: str):
                 )
 
             if verdict == "require_approval":
+                # Notify the UI that this turn is waiting on a human approval.
+                if self._status_cb is not None:
+                    try:
+                        await self._status_cb({
+                            "type": "approval_pending",
+                            "message": "Your request requires approval from OpenBox. Waiting for a decision\u2026",
+                        })
+                    except Exception:
+                        pass
                 try:
                     await poll_until_decision(
                         self._client,
@@ -335,8 +365,13 @@ async def _create_governed_handler(session_id: str):
                     )
                 except GovernanceBlockedError:
                     raise
-                except Exception as _e:
-                    _log.debug("HITL polling error, continuing: %s", _e)
+                except (ApprovalRejectedError, ApprovalExpiredError) as _e:
+                    # Not approved -> fail closed: stop the turn, no LLM output.
+                    raise GovernanceBlockedError(
+                        "block",
+                        str(_e) or "Request was not approved by OpenBox",
+                        "llm_call",
+                    )
 
             # Apply PII redaction to the LAST human message only
             gr = getattr(response, "guardrails_result", None)
@@ -363,7 +398,7 @@ async def _create_governed_handler(session_id: str):
                                 except Exception:
                                     return
 
-    async def _ainvoke_persistent(input: dict[str, Any], *, config: dict[str, Any] | None = None, **kwargs: Any) -> dict[str, Any]:
+    async def _ainvoke_persistent(input: dict[str, Any], *, config: dict[str, Any] | None = None, status_cb=None, **kwargs: Any) -> dict[str, Any]:
         cfg = dict(config or {})
         conf = cfg.get("configurable") or {}
         thread_id = conf.get("thread_id") or session_id
@@ -416,6 +451,7 @@ async def _create_governed_handler(session_id: str):
             run_id=run_id,
             thread_id=thread_id,
             llm_activity_map=llm_activity_map,
+            status_cb=status_cb,
         )
         cfg["callbacks"] = [*list(cfg.get("callbacks") or []), guardrails_cb]
 
@@ -439,11 +475,24 @@ async def _create_governed_handler(session_id: str):
             if hook_err.verdict != "require_approval":
                 raise
             _log.info("[OpenBox] Hook REQUIRE_APPROVAL during ainvoke, polling")
-            await poll_until_decision(
-                getattr(governed, "_client"),
-                HITLPollParams(workflow_id=workflow_id, run_id=run_id, activity_id=f"{run_id}-hook", activity_type="hook"),
-                getattr(governed, "_config").hitl,
-            )
+            if status_cb is not None:
+                try:
+                    await status_cb({
+                        "type": "approval_pending",
+                        "message": "Your request requires approval from OpenBox. Waiting for a decision\u2026",
+                    })
+                except Exception:
+                    pass
+            try:
+                await poll_until_decision(
+                    getattr(governed, "_client"),
+                    HITLPollParams(workflow_id=workflow_id, run_id=run_id, activity_id=f"{run_id}-hook", activity_type="hook"),
+                    getattr(governed, "_config").hitl,
+                )
+            except (ApprovalRejectedError, ApprovalExpiredError) as _e:
+                return _blocked_output(GovernanceBlockedError("block", str(_e) or "Request was not approved by OpenBox", "hook"))
+            except GovernanceBlockedError as _be:
+                return _blocked_output(_be)
             _log.info("[OpenBox] Approval granted, retrying ainvoke")
             final_output = await governed._graph.ainvoke(input, config=cfg, **kwargs)
         except Exception as exc:
@@ -458,12 +507,33 @@ async def _create_governed_handler(session_id: str):
             if hook_err is None or hook_err.verdict != "require_approval":
                 raise
             _log.info("[OpenBox] Hook REQUIRE_APPROVAL (wrapped) during ainvoke, polling")
-            await poll_until_decision(
-                getattr(governed, "_client"),
-                HITLPollParams(workflow_id=workflow_id, run_id=run_id, activity_id=f"{run_id}-hook", activity_type="hook"),
-                getattr(governed, "_config").hitl,
-            )
+            if status_cb is not None:
+                try:
+                    await status_cb({
+                        "type": "approval_pending",
+                        "message": "Your request requires approval from OpenBox. Waiting for a decision\u2026",
+                    })
+                except Exception:
+                    pass
+            try:
+                await poll_until_decision(
+                    getattr(governed, "_client"),
+                    HITLPollParams(workflow_id=workflow_id, run_id=run_id, activity_id=f"{run_id}-hook", activity_type="hook"),
+                    getattr(governed, "_config").hitl,
+                )
+            except (ApprovalRejectedError, ApprovalExpiredError) as _e:
+                return _blocked_output(GovernanceBlockedError("block", str(_e) or "Request was not approved by OpenBox", "hook"))
+            except GovernanceBlockedError as _be:
+                return _blocked_output(_be)
             final_output = await governed._graph.ainvoke(input, config=cfg, **kwargs)
+
+        # Surface the last verdict/reason if not already present (e.g., allow case)
+        if isinstance(final_output, dict) and "openbox_verdict" not in final_output:
+            try:
+                final_output["openbox_verdict"] = getattr(guardrails_cb, "_last_verdict", None)
+                final_output["openbox_reason"] = getattr(guardrails_cb, "_last_reason", None)
+            except Exception:
+                pass
 
         return final_output
 

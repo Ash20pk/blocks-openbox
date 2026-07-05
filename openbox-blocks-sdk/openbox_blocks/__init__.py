@@ -50,6 +50,11 @@ from openbox_blocks.langgraph_handler import (
     OpenBoxLangGraphHandlerOptions,
     create_openbox_graph_handler,
 )
+from openbox_blocks.agent_middleware import (
+    OpenBoxAgentMiddleware,
+    OpenBoxAgentMiddlewareOptions,
+    create_openbox_agent_middleware,
+)
 from openbox_blocks.blocks_handler import (
     OpenBoxBlocksHandler,
     OpenBoxBlocksHandlerOptions,
@@ -112,6 +117,8 @@ __all__ = [
     "OpenBoxConfigError",
     "OpenBoxError",
     "OpenBoxInsecureURLError",
+    "OpenBoxAgentMiddleware",
+    "OpenBoxAgentMiddlewareOptions",
     "OpenBoxBlocksHandler",
     "OpenBoxBlocksHandlerOptions",
     "OpenBoxLangGraphHandler",
@@ -125,6 +132,7 @@ __all__ = [
     "build_agent_identity_canonical_request",
     "build_auth_headers",
     "create_agent_identity_headers",
+    "create_openbox_agent_middleware",
     "create_openbox_blocks_handler",
     "create_openbox_graph_handler",
     "create_span",

@@ -1,101 +1,87 @@
 [blocks] Delegating to Python SDK (venv)...
-2026-07-04 22:40:26,564 [INFO] openbox_blocks.config: OpenBox API key validated successfully
-2026-07-04 22:40:26,566 [INFO] openbox_blocks.config: OpenBox LangGraph SDK initialized with API URL: https://core.openbox.ai
-2026-07-04 22:40:26,567 [INFO] openbox_blocks.otel_setup: Ignoring URLs with prefixes: {'pndsn.com', 'pubnub.com', 'https://core.openbox.ai', 'config.blocks.ai'}
-2026-07-04 22:40:26,567 [INFO] openbox_blocks.hook_governance: Hook-level governance configured
-2026-07-04 22:40:26,567 [INFO] openbox_blocks.db_governance_hooks: DB governance hooks configured
-2026-07-04 22:40:26,568 [INFO] openbox_blocks.otel_setup: Registered WorkflowSpanProcessor with OTel TracerProvider
-2026-07-04 22:40:26,601 [INFO] openbox_blocks.otel_setup: Instrumented: requests
-2026-07-04 22:40:26,603 [INFO] openbox_blocks.otel_setup: Instrumented: httpx
-2026-07-04 22:40:26,606 [INFO] openbox_blocks.otel_setup: Instrumented: urllib3
-2026-07-04 22:40:26,607 [INFO] openbox_blocks.otel_setup: Instrumented: urllib
-2026-07-04 22:40:26,607 [INFO] openbox_blocks.http_governance_hooks: Patched httpx for body capture
-2026-07-04 22:40:26,607 [INFO] openbox_blocks.otel_setup: OpenTelemetry HTTP instrumentation complete. Instrumented: ['requests', 'httpx', 'urllib3', 'urllib']
-2026-07-04 22:40:26,612 [INFO] openbox_blocks.otel_setup: Instrumented: sqlite3
-2026-07-04 22:40:26,615 [INFO] openbox_blocks.db_governance_hooks: CursorTracer patched with governance hooks (all dbapi libs)
-2026-07-04 22:40:26,615 [INFO] openbox_blocks.otel_setup: CursorTracer governance hooks installed for dbapi libs
-2026-07-04 22:40:26,615 [INFO] openbox_blocks.otel_setup: Database instrumentation complete. Instrumented: ['sqlite3']
-2026-07-04 22:40:26,615 [INFO] openbox_blocks.otel_setup: OpenTelemetry governance setup complete. Instrumented: ['requests', 'httpx', 'urllib3', 'urllib', 'sqlite3']
-2026-07-04 22:40:53,800 [INFO] httpx: HTTP Request: POST https://core.openbox.ai/api/v1/governance/evaluate "HTTP/1.1 200 OK"
-2026-07-04 22:40:53,924 [INFO] httpx: HTTP Request: POST https://core.openbox.ai/api/v1/governance/evaluate "HTTP/1.1 200 OK"
-2026-07-04 22:40:54,166 [INFO] openbox_agent: Creating OpenBox governed handler for session obx-9512f786
-2026-07-04 22:40:54,167 [INFO] openbox_agent: Creating OpenBox governed handler for session obx-d2f7a536
-2026-07-04 22:40:55,203 [INFO] openbox_blocks.config: OpenBox API key validated successfully
-2026-07-04 22:40:55,206 [INFO] openbox_blocks.config: OpenBox LangGraph SDK initialized with API URL: https://core.openbox.ai
-2026-07-04 22:40:55,206 [INFO] openbox_blocks.otel_setup: Ignoring URLs with prefixes: {'pndsn.com', 'pubnub.com', 'https://core.openbox.ai', 'config.blocks.ai'}
-2026-07-04 22:40:55,206 [INFO] openbox_blocks.hook_governance: Hook-level governance configured
-2026-07-04 22:40:55,206 [INFO] openbox_blocks.db_governance_hooks: DB governance hooks configured
-2026-07-04 22:40:55,207 [INFO] openbox_blocks.otel_setup: Registered WorkflowSpanProcessor with OTel TracerProvider
-2026-07-04 22:40:55,207 [WARNING] opentelemetry.instrumentation.instrumentor: Attempting to instrument while already instrumented
-2026-07-04 22:40:55,207 [INFO] openbox_blocks.otel_setup: Instrumented: requests
-2026-07-04 22:40:55,207 [WARNING] opentelemetry.instrumentation.instrumentor: Attempting to instrument while already instrumented
-2026-07-04 22:40:55,207 [INFO] openbox_blocks.otel_setup: Instrumented: httpx
-2026-07-04 22:40:55,207 [WARNING] opentelemetry.instrumentation.instrumentor: Attempting to instrument while already instrumented
-2026-07-04 22:40:55,207 [INFO] openbox_blocks.otel_setup: Instrumented: urllib3
-2026-07-04 22:40:55,207 [WARNING] opentelemetry.instrumentation.instrumentor: Attempting to instrument while already instrumented
-2026-07-04 22:40:55,207 [INFO] openbox_blocks.otel_setup: Instrumented: urllib
-2026-07-04 22:40:55,207 [INFO] openbox_blocks.http_governance_hooks: Patched httpx for body capture
-2026-07-04 22:40:55,207 [INFO] openbox_blocks.otel_setup: OpenTelemetry HTTP instrumentation complete. Instrumented: ['requests', 'httpx', 'urllib3', 'urllib']
-2026-07-04 22:40:55,210 [WARNING] opentelemetry.instrumentation.instrumentor: Attempting to instrument while already instrumented
-2026-07-04 22:40:55,210 [INFO] openbox_blocks.otel_setup: Instrumented: sqlite3
-2026-07-04 22:40:55,214 [INFO] openbox_blocks.otel_setup: CursorTracer governance hooks installed for dbapi libs
-2026-07-04 22:40:55,214 [INFO] openbox_blocks.otel_setup: Database instrumentation complete. Instrumented: ['sqlite3']
-2026-07-04 22:40:55,214 [INFO] openbox_blocks.otel_setup: OpenTelemetry governance setup complete. Instrumented: ['requests', 'httpx', 'urllib3', 'urllib', 'sqlite3']
-2026-07-04 22:40:55,214 [INFO] openbox_agent: New governed session created: obx-9512f786
-2026-07-04 22:40:55,214 [INFO] openbox_agent: Session=obx-9512f786 turn=1 message='Use web search to find the current price of gold per ounce.'
-2026-07-04 22:40:55,922 [INFO] openbox_blocks.config: OpenBox API key validated successfully
-2026-07-04 22:40:55,924 [INFO] openbox_blocks.config: OpenBox LangGraph SDK initialized with API URL: https://core.openbox.ai
-2026-07-04 22:40:55,924 [INFO] openbox_blocks.otel_setup: Ignoring URLs with prefixes: {'pndsn.com', 'pubnub.com', 'https://core.openbox.ai', 'config.blocks.ai'}
-2026-07-04 22:40:55,925 [INFO] openbox_blocks.hook_governance: Hook-level governance configured
-2026-07-04 22:40:55,925 [INFO] openbox_blocks.db_governance_hooks: DB governance hooks configured
-2026-07-04 22:40:55,925 [INFO] openbox_blocks.otel_setup: Registered WorkflowSpanProcessor with OTel TracerProvider
-2026-07-04 22:40:55,925 [WARNING] opentelemetry.instrumentation.instrumentor: Attempting to instrument while already instrumented
-2026-07-04 22:40:55,925 [INFO] openbox_blocks.otel_setup: Instrumented: requests
-2026-07-04 22:40:55,925 [WARNING] opentelemetry.instrumentation.instrumentor: Attempting to instrument while already instrumented
-2026-07-04 22:40:55,925 [INFO] openbox_blocks.otel_setup: Instrumented: httpx
-2026-07-04 22:40:55,925 [WARNING] opentelemetry.instrumentation.instrumentor: Attempting to instrument while already instrumented
-2026-07-04 22:40:55,925 [INFO] openbox_blocks.otel_setup: Instrumented: urllib3
-2026-07-04 22:40:55,925 [WARNING] opentelemetry.instrumentation.instrumentor: Attempting to instrument while already instrumented
-2026-07-04 22:40:55,925 [INFO] openbox_blocks.otel_setup: Instrumented: urllib
-2026-07-04 22:40:55,925 [INFO] openbox_blocks.http_governance_hooks: Patched httpx for body capture
-2026-07-04 22:40:55,925 [INFO] openbox_blocks.otel_setup: OpenTelemetry HTTP instrumentation complete. Instrumented: ['requests', 'httpx', 'urllib3', 'urllib']
-2026-07-04 22:40:55,930 [WARNING] opentelemetry.instrumentation.instrumentor: Attempting to instrument while already instrumented
-2026-07-04 22:40:55,931 [INFO] openbox_blocks.otel_setup: Instrumented: sqlite3
-2026-07-04 22:40:55,932 [INFO] openbox_blocks.otel_setup: CursorTracer governance hooks installed for dbapi libs
-2026-07-04 22:40:55,932 [INFO] openbox_blocks.otel_setup: Database instrumentation complete. Instrumented: ['sqlite3']
-2026-07-04 22:40:55,932 [INFO] openbox_blocks.otel_setup: OpenTelemetry governance setup complete. Instrumented: ['requests', 'httpx', 'urllib3', 'urllib', 'sqlite3']
-2026-07-04 22:40:55,932 [INFO] openbox_agent: New governed session created: obx-d2f7a536
-2026-07-04 22:40:55,932 [INFO] openbox_agent: Session=obx-d2f7a536 turn=1 message='What is 12 times 12? Use the calculate tool.'
-2026-07-04 22:40:56,835 [INFO] httpx: HTTP Request: POST https://core.openbox.ai/api/v1/governance/evaluate "HTTP/1.1 200 OK"
-2026-07-04 22:40:57,563 [INFO] httpx: HTTP Request: POST https://core.openbox.ai/api/v1/governance/evaluate "HTTP/1.1 200 OK"
-2026-07-04 22:40:57,743 [INFO] httpx: HTTP Request: POST https://core.openbox.ai/api/v1/governance/evaluate "HTTP/1.1 200 OK"
-2026-07-04 22:40:58,982 [INFO] httpx: HTTP Request: POST https://core.openbox.ai/api/v1/governance/evaluate "HTTP/1.1 200 OK"
-2026-07-04 22:40:59,224 [INFO] httpx: HTTP Request: POST https://core.openbox.ai/api/v1/governance/evaluate "HTTP/1.1 200 OK"
-2026-07-04 22:41:00,024 [INFO] httpx: HTTP Request: POST https://api.openai.com/v1/responses "HTTP/1.1 200 OK"
-2026-07-04 22:41:00,250 [INFO] httpx: HTTP Request: POST https://core.openbox.ai/api/v1/governance/evaluate "HTTP/1.1 200 OK"
-2026-07-04 22:41:02,284 [INFO] httpx: HTTP Request: POST https://core.openbox.ai/api/v1/governance/evaluate "HTTP/1.1 200 OK"
-2026-07-04 22:41:02,490 [INFO] httpx: HTTP Request: POST https://core.openbox.ai/api/v1/governance/evaluate "HTTP/1.1 200 OK"
-2026-07-04 22:41:02,829 [INFO] httpx: HTTP Request: POST https://api.openai.com/v1/responses "HTTP/1.1 200 OK"
-2026-07-04 22:41:03,269 [INFO] httpx: HTTP Request: POST https://core.openbox.ai/api/v1/governance/evaluate "HTTP/1.1 200 OK"
-2026-07-04 22:41:03,279 [INFO] httpx: HTTP Request: POST https://core.openbox.ai/api/v1/governance/evaluate "HTTP/1.1 200 OK"
-2026-07-04 22:41:04,170 [INFO] httpx: HTTP Request: POST https://core.openbox.ai/api/v1/governance/evaluate "HTTP/1.1 200 OK"
-2026-07-04 22:41:04,229 [INFO] httpx: HTTP Request: GET https://html.duckduckgo.com/html/?q=current+price+of+gold+per+ounce "HTTP/1.1 200 OK"
-2026-07-04 22:41:05,277 [INFO] httpx: HTTP Request: POST https://core.openbox.ai/api/v1/governance/evaluate "HTTP/1.1 200 OK"
-2026-07-04 22:41:05,423 [INFO] httpx: HTTP Request: POST https://core.openbox.ai/api/v1/governance/evaluate "HTTP/1.1 200 OK"
-2026-07-04 22:41:06,279 [INFO] httpx: HTTP Request: POST https://core.openbox.ai/api/v1/governance/evaluate "HTTP/1.1 200 OK"
-2026-07-04 22:41:06,820 [INFO] httpx: HTTP Request: POST https://core.openbox.ai/api/v1/governance/evaluate "HTTP/1.1 200 OK"
-2026-07-04 22:41:07,432 [INFO] httpx: HTTP Request: POST https://core.openbox.ai/api/v1/governance/evaluate "HTTP/1.1 200 OK"
-2026-07-04 22:41:09,199 [INFO] httpx: HTTP Request: POST https://core.openbox.ai/api/v1/governance/evaluate "HTTP/1.1 200 OK"
-2026-07-04 22:41:10,354 [INFO] httpx: HTTP Request: POST https://api.openai.com/v1/responses "HTTP/1.1 200 OK"
-2026-07-04 22:41:10,369 [INFO] httpx: HTTP Request: POST https://core.openbox.ai/api/v1/governance/evaluate "HTTP/1.1 200 OK"
-2026-07-04 22:41:11,195 [INFO] httpx: HTTP Request: POST https://core.openbox.ai/api/v1/governance/evaluate "HTTP/1.1 200 OK"
-2026-07-04 22:41:11,498 [INFO] httpx: HTTP Request: POST https://core.openbox.ai/api/v1/governance/evaluate "HTTP/1.1 200 OK"
-2026-07-04 22:41:11,764 [INFO] httpx: HTTP Request: POST https://api.openai.com/v1/responses "HTTP/1.1 200 OK"
-2026-07-04 22:41:11,909 [INFO] httpx: HTTP Request: POST https://core.openbox.ai/api/v1/governance/evaluate "HTTP/1.1 200 OK"
-2026-07-04 22:41:12,896 [INFO] httpx: HTTP Request: POST https://core.openbox.ai/api/v1/governance/evaluate "HTTP/1.1 200 OK"
-2026-07-04 22:41:14,198 [INFO] httpx: HTTP Request: POST https://core.openbox.ai/api/v1/governance/evaluate "HTTP/1.1 200 OK"
-2026-07-04 22:41:14,778 [INFO] httpx: HTTP Request: POST https://core.openbox.ai/api/v1/governance/evaluate "HTTP/1.1 200 OK"
-2026-07-04 22:41:15,713 [INFO] httpx: HTTP Request: POST https://core.openbox.ai/api/v1/governance/evaluate "HTTP/1.1 200 OK"
-2026-07-04 22:41:16,243 [INFO] httpx: HTTP Request: POST https://core.openbox.ai/api/v1/governance/evaluate "HTTP/1.1 200 OK"
-2026-07-04 22:41:17,436 [INFO] httpx: HTTP Request: POST https://core.openbox.ai/api/v1/governance/evaluate "HTTP/1.1 200 OK"
-2026-07-04 22:41:17,967 [INFO] httpx: HTTP Request: POST https://core.openbox.ai/api/v1/governance/evaluate "HTTP/1.1 200 OK"
+2026-07-05 08:58:44,419 [INFO] openbox_blocks.config: OpenBox API key validated successfully
+2026-07-05 08:58:44,422 [INFO] openbox_blocks.config: OpenBox LangGraph SDK initialized with API URL: https://core.openbox.ai
+2026-07-05 08:58:44,422 [INFO] openbox_blocks.otel_setup: Ignoring URLs with prefixes: {'https://core.openbox.ai', 'pndsn.com', 'pubnub.com', 'config.blocks.ai'}
+2026-07-05 08:58:44,422 [INFO] openbox_blocks.hook_governance: Hook-level governance configured
+2026-07-05 08:58:44,422 [INFO] openbox_blocks.db_governance_hooks: DB governance hooks configured
+2026-07-05 08:58:44,423 [INFO] openbox_blocks.otel_setup: Registered WorkflowSpanProcessor with OTel TracerProvider
+2026-07-05 08:58:44,468 [INFO] openbox_blocks.otel_setup: Instrumented: requests
+2026-07-05 08:58:44,470 [INFO] openbox_blocks.otel_setup: Instrumented: httpx
+2026-07-05 08:58:44,472 [INFO] openbox_blocks.otel_setup: Instrumented: urllib3
+2026-07-05 08:58:44,473 [INFO] openbox_blocks.otel_setup: Instrumented: urllib
+2026-07-05 08:58:44,473 [INFO] openbox_blocks.http_governance_hooks: Patched httpx for body capture
+2026-07-05 08:58:44,473 [INFO] openbox_blocks.otel_setup: OpenTelemetry HTTP instrumentation complete. Instrumented: ['requests', 'httpx', 'urllib3', 'urllib']
+2026-07-05 08:58:44,478 [INFO] openbox_blocks.otel_setup: Instrumented: sqlite3
+2026-07-05 08:58:44,479 [INFO] openbox_blocks.db_governance_hooks: CursorTracer patched with governance hooks (all dbapi libs)
+2026-07-05 08:58:44,479 [INFO] openbox_blocks.otel_setup: CursorTracer governance hooks installed for dbapi libs
+2026-07-05 08:58:44,479 [INFO] openbox_blocks.otel_setup: Database instrumentation complete. Instrumented: ['sqlite3']
+2026-07-05 08:58:44,479 [INFO] openbox_blocks.otel_setup: OpenTelemetry governance setup complete. Instrumented: ['requests', 'httpx', 'urllib3', 'urllib', 'sqlite3']
+2026-07-05 08:58:45,780 [INFO] openbox_blocks.config: OpenBox API key validated successfully
+2026-07-05 08:58:45,781 [INFO] openbox_blocks.config: OpenBox LangGraph SDK initialized with API URL: https://core.openbox.ai
+2026-07-05 08:59:18,029 [INFO] httpx: HTTP Request: POST https://core.openbox.ai/api/v1/governance/evaluate "HTTP/1.1 200 OK"
+2026-07-05 08:59:18,098 [INFO] openbox_agent: New session: obx-bc76dfae
+2026-07-05 08:59:18,098 [INFO] openbox_agent: Session=obx-bc76dfae turn=1 message='Use web_search to find the current price of gold per ounce.'
+2026-07-05 08:59:19,927 [INFO] httpx: HTTP Request: POST https://core.openbox.ai/api/v1/governance/evaluate "HTTP/1.1 200 OK"
+2026-07-05 08:59:21,467 [INFO] httpx: HTTP Request: POST https://core.openbox.ai/api/v1/governance/evaluate "HTTP/1.1 200 OK"
+2026-07-05 08:59:22,537 [INFO] httpx: HTTP Request: POST https://core.openbox.ai/api/v1/governance/evaluate "HTTP/1.1 200 OK"
+2026-07-05 08:59:24,380 [INFO] httpx: HTTP Request: POST https://core.openbox.ai/api/v1/governance/evaluate "HTTP/1.1 200 OK"
+2026-07-05 08:59:26,015 [INFO] httpx: HTTP Request: POST https://api.openai.com/v1/responses "HTTP/1.1 200 OK"
+2026-07-05 08:59:27,140 [INFO] httpx: HTTP Request: POST https://core.openbox.ai/api/v1/governance/evaluate "HTTP/1.1 200 OK"
+2026-07-05 08:59:28,053 [INFO] httpx: HTTP Request: POST https://core.openbox.ai/api/v1/governance/evaluate "HTTP/1.1 200 OK"
+2026-07-05 08:59:28,996 [INFO] httpx: HTTP Request: POST https://core.openbox.ai/api/v1/governance/evaluate "HTTP/1.1 200 OK"
+2026-07-05 08:59:30,232 [INFO] httpx: HTTP Request: POST https://core.openbox.ai/api/v1/governance/evaluate "HTTP/1.1 200 OK"
+2026-07-05 08:59:31,080 [INFO] httpx: HTTP Request: GET https://html.duckduckgo.com/html/?q=current+price+of+gold+per+ounce "HTTP/1.1 200 OK"
+2026-07-05 08:59:32,373 [INFO] httpx: HTTP Request: POST https://core.openbox.ai/api/v1/governance/evaluate "HTTP/1.1 200 OK"
+2026-07-05 08:59:33,258 [INFO] httpx: HTTP Request: POST https://core.openbox.ai/api/v1/governance/evaluate "HTTP/1.1 200 OK"
+2026-07-05 08:59:34,337 [INFO] httpx: HTTP Request: POST https://core.openbox.ai/api/v1/governance/evaluate "HTTP/1.1 200 OK"
+2026-07-05 08:59:36,276 [INFO] httpx: HTTP Request: POST https://core.openbox.ai/api/v1/governance/evaluate "HTTP/1.1 200 OK"
+2026-07-05 08:59:38,774 [INFO] httpx: HTTP Request: POST https://api.openai.com/v1/responses "HTTP/1.1 200 OK"
+2026-07-05 08:59:40,425 [INFO] httpx: HTTP Request: POST https://core.openbox.ai/api/v1/governance/evaluate "HTTP/1.1 200 OK"
+2026-07-05 08:59:41,483 [INFO] httpx: HTTP Request: POST https://core.openbox.ai/api/v1/governance/evaluate "HTTP/1.1 200 OK"
+2026-07-05 08:59:42,440 [INFO] httpx: HTTP Request: POST https://core.openbox.ai/api/v1/governance/evaluate "HTTP/1.1 200 OK"
+2026-07-05 08:59:44,243 [INFO] httpx: HTTP Request: POST https://core.openbox.ai/api/v1/governance/evaluate "HTTP/1.1 200 OK"
+2026-07-05 09:00:21,585 [INFO] httpx: HTTP Request: POST https://core.openbox.ai/api/v1/governance/evaluate "HTTP/1.1 200 OK"
+2026-07-05 09:00:21,617 [INFO] httpx: HTTP Request: POST https://core.openbox.ai/api/v1/governance/evaluate "HTTP/1.1 200 OK"
+2026-07-05 09:00:21,631 [INFO] openbox_agent: New session: obx-92223a73
+2026-07-05 09:00:21,631 [INFO] openbox_agent: Session=obx-92223a73 turn=1 message='What is 88 times 12? Use the calculate tool.'
+2026-07-05 09:00:21,661 [INFO] openbox_agent: New session: obx-8648ce7e
+2026-07-05 09:00:21,661 [INFO] openbox_agent: Session=obx-8648ce7e turn=1 message='Use web_search to find the current price of silver per ounce.'
+2026-07-05 09:00:22,796 [INFO] httpx: HTTP Request: POST https://core.openbox.ai/api/v1/governance/evaluate "HTTP/1.1 200 OK"
+2026-07-05 09:00:22,929 [INFO] httpx: HTTP Request: POST https://core.openbox.ai/api/v1/governance/evaluate "HTTP/1.1 200 OK"
+2026-07-05 09:00:23,930 [INFO] httpx: HTTP Request: POST https://core.openbox.ai/api/v1/governance/evaluate "HTTP/1.1 200 OK"
+2026-07-05 09:00:24,645 [INFO] httpx: HTTP Request: POST https://core.openbox.ai/api/v1/governance/evaluate "HTTP/1.1 200 OK"
+2026-07-05 09:00:25,092 [INFO] httpx: HTTP Request: POST https://core.openbox.ai/api/v1/governance/evaluate "HTTP/1.1 200 OK"
+2026-07-05 09:00:26,383 [INFO] httpx: HTTP Request: POST https://core.openbox.ai/api/v1/governance/evaluate "HTTP/1.1 200 OK"
+2026-07-05 09:00:27,009 [INFO] httpx: HTTP Request: POST https://core.openbox.ai/api/v1/governance/evaluate "HTTP/1.1 200 OK"
+2026-07-05 09:00:27,021 [INFO] openai._base_client: Retrying request to /responses in 0.426670 seconds
+2026-07-05 09:00:27,654 [INFO] httpx: HTTP Request: POST https://core.openbox.ai/api/v1/governance/evaluate "HTTP/1.1 200 OK"
+2026-07-05 09:00:28,670 [INFO] httpx: HTTP Request: POST https://core.openbox.ai/api/v1/governance/evaluate "HTTP/1.1 200 OK"
+2026-07-05 09:00:29,909 [INFO] httpx: HTTP Request: POST https://api.openai.com/v1/responses "HTTP/1.1 200 OK"
+2026-07-05 09:00:31,609 [INFO] httpx: HTTP Request: POST https://api.openai.com/v1/responses "HTTP/1.1 200 OK"
+2026-07-05 09:00:31,764 [INFO] httpx: HTTP Request: POST https://core.openbox.ai/api/v1/governance/evaluate "HTTP/1.1 200 OK"
+2026-07-05 09:00:32,836 [INFO] httpx: HTTP Request: POST https://core.openbox.ai/api/v1/governance/evaluate "HTTP/1.1 200 OK"
+2026-07-05 09:00:32,877 [INFO] httpx: HTTP Request: POST https://core.openbox.ai/api/v1/governance/evaluate "HTTP/1.1 200 OK"
+2026-07-05 09:00:33,813 [INFO] httpx: HTTP Request: POST https://core.openbox.ai/api/v1/governance/evaluate "HTTP/1.1 200 OK"
+2026-07-05 09:00:33,997 [INFO] httpx: HTTP Request: POST https://core.openbox.ai/api/v1/governance/evaluate "HTTP/1.1 200 OK"
+2026-07-05 09:00:35,059 [INFO] httpx: HTTP Request: POST https://core.openbox.ai/api/v1/governance/evaluate "HTTP/1.1 200 OK"
+2026-07-05 09:00:35,517 [INFO] httpx: HTTP Request: POST https://core.openbox.ai/api/v1/governance/evaluate "HTTP/1.1 200 OK"
+2026-07-05 09:00:36,167 [INFO] httpx: HTTP Request: POST https://core.openbox.ai/api/v1/governance/evaluate "HTTP/1.1 200 OK"
+2026-07-05 09:00:36,956 [INFO] httpx: HTTP Request: POST https://core.openbox.ai/api/v1/governance/evaluate "HTTP/1.1 200 OK"
+2026-07-05 09:00:37,824 [INFO] httpx: HTTP Request: GET https://html.duckduckgo.com/html/?q=current+price+of+silver+per+ounce "HTTP/1.1 200 OK"
+2026-07-05 09:00:37,852 [INFO] httpx: HTTP Request: POST https://core.openbox.ai/api/v1/governance/evaluate "HTTP/1.1 200 OK"
+2026-07-05 09:00:39,043 [INFO] httpx: HTTP Request: POST https://core.openbox.ai/api/v1/governance/evaluate "HTTP/1.1 200 OK"
+2026-07-05 09:00:39,103 [INFO] httpx: HTTP Request: POST https://api.openai.com/v1/responses "HTTP/1.1 200 OK"
+2026-07-05 09:00:40,308 [INFO] httpx: HTTP Request: POST https://core.openbox.ai/api/v1/governance/evaluate "HTTP/1.1 200 OK"
+2026-07-05 09:00:40,313 [INFO] httpx: HTTP Request: POST https://core.openbox.ai/api/v1/governance/evaluate "HTTP/1.1 200 OK"
+2026-07-05 09:00:41,308 [INFO] httpx: HTTP Request: POST https://core.openbox.ai/api/v1/governance/evaluate "HTTP/1.1 200 OK"
+2026-07-05 09:00:41,496 [INFO] httpx: HTTP Request: POST https://core.openbox.ai/api/v1/governance/evaluate "HTTP/1.1 200 OK"
+2026-07-05 09:00:42,469 [INFO] httpx: HTTP Request: POST https://core.openbox.ai/api/v1/governance/evaluate "HTTP/1.1 200 OK"
+2026-07-05 09:00:42,485 [INFO] httpx: HTTP Request: POST https://core.openbox.ai/api/v1/governance/evaluate "HTTP/1.1 200 OK"
+2026-07-05 09:00:42,490 [INFO] openai._base_client: Retrying request to /responses in 0.399537 seconds
+2026-07-05 09:00:43,419 [INFO] httpx: HTTP Request: POST https://core.openbox.ai/api/v1/governance/evaluate "HTTP/1.1 200 OK"
+2026-07-05 09:00:43,845 [INFO] httpx: HTTP Request: POST https://core.openbox.ai/api/v1/governance/evaluate "HTTP/1.1 200 OK"
+2026-07-05 09:00:46,700 [INFO] httpx: HTTP Request: POST https://api.openai.com/v1/responses "HTTP/1.1 200 OK"
+2026-07-05 09:00:47,740 [INFO] httpx: HTTP Request: POST https://core.openbox.ai/api/v1/governance/evaluate "HTTP/1.1 200 OK"
+2026-07-05 09:00:48,868 [INFO] httpx: HTTP Request: POST https://core.openbox.ai/api/v1/governance/evaluate "HTTP/1.1 200 OK"
+2026-07-05 09:00:49,893 [INFO] httpx: HTTP Request: POST https://core.openbox.ai/api/v1/governance/evaluate "HTTP/1.1 200 OK"
+2026-07-05 09:00:51,280 [INFO] httpx: HTTP Request: POST https://core.openbox.ai/api/v1/governance/evaluate "HTTP/1.1 200 OK"

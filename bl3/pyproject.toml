@@ -9,6 +9,7 @@ dependencies = [
 
     # LangGraph + LangChain
     "langgraph>=0.2",
+    "langchain>=1.0.0",
     "langchain-core>=0.3",
     "langchain-openai>=0.1",
 

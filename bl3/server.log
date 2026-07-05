@@ -1,162 +1,41 @@
+2026-07-05 09:03:25,312 [INFO] openbox_blocks.config: OpenBox API key validated successfully
+2026-07-05 09:03:25,313 [INFO] openbox_blocks.config: OpenBox LangGraph SDK initialized with API URL: https://core.openbox.ai
+2026-07-05 09:03:25,313 [INFO] openbox_blocks.otel_setup: Ignoring URLs with prefixes: {'https://core.openbox.ai', 'config.blocks.ai', 'pubnub.com', 'pndsn.com'}
+2026-07-05 09:03:25,313 [INFO] openbox_blocks.hook_governance: Hook-level governance configured
+2026-07-05 09:03:25,313 [INFO] openbox_blocks.db_governance_hooks: DB governance hooks configured
+2026-07-05 09:03:25,314 [INFO] openbox_blocks.otel_setup: Registered WorkflowSpanProcessor with OTel TracerProvider
+2026-07-05 09:03:25,353 [INFO] openbox_blocks.otel_setup: Instrumented: requests
+2026-07-05 09:03:25,355 [INFO] openbox_blocks.otel_setup: Instrumented: httpx
+2026-07-05 09:03:25,358 [INFO] openbox_blocks.otel_setup: Instrumented: urllib3
+2026-07-05 09:03:25,359 [INFO] openbox_blocks.otel_setup: Instrumented: urllib
+2026-07-05 09:03:25,359 [INFO] openbox_blocks.http_governance_hooks: Patched httpx for body capture
+2026-07-05 09:03:25,359 [INFO] openbox_blocks.otel_setup: OpenTelemetry HTTP instrumentation complete. Instrumented: ['requests', 'httpx', 'urllib3', 'urllib']
+2026-07-05 09:03:25,363 [INFO] openbox_blocks.otel_setup: Instrumented: sqlite3
+2026-07-05 09:03:25,364 [INFO] openbox_blocks.db_governance_hooks: CursorTracer patched with governance hooks (all dbapi libs)
+2026-07-05 09:03:25,364 [INFO] openbox_blocks.otel_setup: CursorTracer governance hooks installed for dbapi libs
+2026-07-05 09:03:25,364 [INFO] openbox_blocks.otel_setup: Database instrumentation complete. Instrumented: ['sqlite3']
+2026-07-05 09:03:25,364 [INFO] openbox_blocks.otel_setup: OpenTelemetry governance setup complete. Instrumented: ['requests', 'httpx', 'urllib3', 'urllib', 'sqlite3']
 INFO:     Will watch for changes in these directories: ['/Users/ash/blocks-openbox/bl3']
 INFO:     Uvicorn running on http://127.0.0.1:8000 (Press CTRL+C to quit)
-INFO:     Started reloader process [46321] using WatchFiles
-INFO:     Started server process [46331]
+INFO:     Started reloader process [67280] using WatchFiles
+2026-07-05 09:03:27,079 [INFO] openbox_blocks.config: OpenBox API key validated successfully
+2026-07-05 09:03:27,082 [INFO] openbox_blocks.config: OpenBox LangGraph SDK initialized with API URL: https://core.openbox.ai
+2026-07-05 09:03:27,082 [INFO] openbox_blocks.otel_setup: Ignoring URLs with prefixes: {'pubnub.com', 'config.blocks.ai', 'https://core.openbox.ai', 'pndsn.com'}
+2026-07-05 09:03:27,082 [INFO] openbox_blocks.hook_governance: Hook-level governance configured
+2026-07-05 09:03:27,083 [INFO] openbox_blocks.db_governance_hooks: DB governance hooks configured
+2026-07-05 09:03:27,084 [INFO] openbox_blocks.otel_setup: Registered WorkflowSpanProcessor with OTel TracerProvider
+2026-07-05 09:03:27,114 [INFO] openbox_blocks.otel_setup: Instrumented: requests
+2026-07-05 09:03:27,115 [INFO] openbox_blocks.otel_setup: Instrumented: httpx
+2026-07-05 09:03:27,117 [INFO] openbox_blocks.otel_setup: Instrumented: urllib3
+2026-07-05 09:03:27,117 [INFO] openbox_blocks.otel_setup: Instrumented: urllib
+2026-07-05 09:03:27,117 [INFO] openbox_blocks.http_governance_hooks: Patched httpx for body capture
+2026-07-05 09:03:27,117 [INFO] openbox_blocks.otel_setup: OpenTelemetry HTTP instrumentation complete. Instrumented: ['requests', 'httpx', 'urllib3', 'urllib']
+2026-07-05 09:03:27,120 [INFO] openbox_blocks.otel_setup: Instrumented: sqlite3
+2026-07-05 09:03:27,120 [INFO] openbox_blocks.db_governance_hooks: CursorTracer patched with governance hooks (all dbapi libs)
+2026-07-05 09:03:27,120 [INFO] openbox_blocks.otel_setup: CursorTracer governance hooks installed for dbapi libs
+2026-07-05 09:03:27,120 [INFO] openbox_blocks.otel_setup: Database instrumentation complete. Instrumented: ['sqlite3']
+2026-07-05 09:03:27,120 [INFO] openbox_blocks.otel_setup: OpenTelemetry governance setup complete. Instrumented: ['requests', 'httpx', 'urllib3', 'urllib', 'sqlite3']
+INFO:     Started server process [67292]
 INFO:     Waiting for application startup.
 INFO:     Application startup complete.
-INFO:     127.0.0.1:63242 - "GET /health HTTP/1.1" 200 OK
-INFO:     127.0.0.1:52797 - "GET / HTTP/1.1" 200 OK
-INFO:     127.0.0.1:52797 - "POST /chat HTTP/1.1" 200 OK
-2026-07-03 15:33:26,998 [INFO] openbox_agent: Creating OpenBox governed handler for session obx-d57d2479
-2026-07-03 15:33:28,025 [INFO] openbox_blocks.config: OpenBox API key validated successfully
-2026-07-03 15:33:28,026 [INFO] openbox_blocks.config: OpenBox LangGraph SDK initialized with API URL: https://core.openbox.ai
-2026-07-03 15:33:28,026 [INFO] openbox_blocks.otel_setup: Ignoring URLs with prefixes: {'pndsn.com', 'config.blocks.ai', 'https://core.openbox.ai', 'pubnub.com'}
-2026-07-03 15:33:28,026 [INFO] openbox_blocks.hook_governance: Hook-level governance configured
-2026-07-03 15:33:28,026 [INFO] openbox_blocks.db_governance_hooks: DB governance hooks configured
-2026-07-03 15:33:28,028 [INFO] openbox_blocks.otel_setup: Registered WorkflowSpanProcessor with OTel TracerProvider
-2026-07-03 15:33:28,063 [INFO] openbox_blocks.otel_setup: Instrumented: requests
-2026-07-03 15:33:28,065 [INFO] openbox_blocks.otel_setup: Instrumented: httpx
-2026-07-03 15:33:28,068 [INFO] openbox_blocks.otel_setup: Instrumented: urllib3
-2026-07-03 15:33:28,069 [INFO] openbox_blocks.otel_setup: Instrumented: urllib
-2026-07-03 15:33:28,069 [INFO] openbox_blocks.http_governance_hooks: Patched httpx for body capture
-2026-07-03 15:33:28,069 [INFO] openbox_blocks.otel_setup: OpenTelemetry HTTP instrumentation complete. Instrumented: ['requests', 'httpx', 'urllib3', 'urllib']
-2026-07-03 15:33:28,076 [INFO] openbox_blocks.otel_setup: Instrumented: sqlite3
-2026-07-03 15:33:28,077 [INFO] openbox_blocks.db_governance_hooks: CursorTracer patched with governance hooks (all dbapi libs)
-2026-07-03 15:33:28,077 [INFO] openbox_blocks.otel_setup: CursorTracer governance hooks installed for dbapi libs
-2026-07-03 15:33:28,077 [INFO] openbox_blocks.otel_setup: Database instrumentation complete. Instrumented: ['sqlite3']
-2026-07-03 15:33:28,077 [INFO] openbox_blocks.otel_setup: OpenTelemetry governance setup complete. Instrumented: ['requests', 'httpx', 'urllib3', 'urllib', 'sqlite3']
-2026-07-03 15:33:28,077 [INFO] openbox_agent: New governed session created: obx-d57d2479
-2026-07-03 15:33:28,077 [INFO] openbox_agent: Session=obx-d57d2479 turn=1 message='hi'
-2026-07-03 15:33:29,803 [INFO] httpx: HTTP Request: POST https://core.openbox.ai/api/v1/governance/evaluate "HTTP/1.1 200 OK"
-2026-07-03 15:33:30,701 [INFO] httpx: HTTP Request: POST https://core.openbox.ai/api/v1/governance/evaluate "HTTP/1.1 200 OK"
-2026-07-03 15:33:31,543 [INFO] httpx: HTTP Request: POST https://core.openbox.ai/api/v1/governance/evaluate "HTTP/1.1 200 OK"
-2026-07-03 15:33:33,664 [INFO] httpx: HTTP Request: POST https://core.openbox.ai/api/v1/governance/evaluate "HTTP/1.1 200 OK"
-2026-07-03 15:33:34,991 [INFO] httpx: HTTP Request: POST https://api.openai.com/v1/responses "HTTP/1.1 200 OK"
-2026-07-03 15:33:36,186 [INFO] httpx: HTTP Request: POST https://core.openbox.ai/api/v1/governance/evaluate "HTTP/1.1 200 OK"
-2026-07-03 15:33:37,351 [INFO] httpx: HTTP Request: POST https://core.openbox.ai/api/v1/governance/evaluate "HTTP/1.1 200 OK"
-2026-07-03 15:33:38,451 [INFO] httpx: HTTP Request: POST https://core.openbox.ai/api/v1/governance/evaluate "HTTP/1.1 200 OK"
-2026-07-03 15:33:38,452 [INFO] openbox_web: [ui] Session=obx-d57d2479 turn=1 verdict=allow
-2026-07-03 16:00:09,680 [INFO] watchfiles.main: 5 changes detected
-2026-07-03 16:01:00,396 [INFO] watchfiles.main: 3 changes detected
-2026-07-04 08:24:06,265 [INFO] watchfiles.main: 59 changes detected
-WARNING:  WatchFiles detected changes in '.venv/lib/python3.11/site-packages/brotli.py'. Reloading...
-INFO:     Shutting down
-INFO:     Waiting for application shutdown.
-INFO:     Application shutdown complete.
-INFO:     Finished server process [46331]
-2026-07-04 08:24:06,992 [INFO] watchfiles.main: 3 changes detected
-INFO:     Started server process [18651]
-INFO:     Waiting for application startup.
-INFO:     Application startup complete.
-2026-07-04 08:24:12,992 [INFO] watchfiles.main: 11 changes detected
-2026-07-04 08:24:13,359 [INFO] watchfiles.main: 11 changes detected
-2026-07-04 08:24:13,949 [INFO] watchfiles.main: 120 changes detected
-2026-07-04 08:25:31,994 [INFO] watchfiles.main: 3 changes detected
-WARNING:  WatchFiles detected changes in 'openbox_agent.py'. Reloading...
-INFO:     Shutting down
-INFO:     Waiting for application shutdown.
-INFO:     Application shutdown complete.
-INFO:     Finished server process [18651]
-2026-07-04 08:25:32,491 [INFO] watchfiles.main: 3 changes detected
-INFO:     Started server process [18994]
-INFO:     Waiting for application startup.
-INFO:     Application startup complete.
-2026-07-04 08:25:35,720 [INFO] watchfiles.main: 3 changes detected
-WARNING:  WatchFiles detected changes in 'openbox_agent.py'. Reloading...
-INFO:     Shutting down
-INFO:     Waiting for application shutdown.
-INFO:     Application shutdown complete.
-INFO:     Finished server process [18994]
-2026-07-04 08:25:36,236 [INFO] watchfiles.main: 3 changes detected
-INFO:     Started server process [19007]
-INFO:     Waiting for application startup.
-INFO:     Application startup complete.
-2026-07-04 08:25:41,394 [INFO] watchfiles.main: 357 changes detected
-WARNING:  WatchFiles detected changes in '.venv/lib/python3.11/site-packages/lxml/html/diff.py', '.venv/lib/python3.11/site-packages/lxml/html/__init__.py', '.venv/lib/python3.11/site-packages/ddgs/engines/yahoo_news.py', '.venv/lib/python3.11/site-packages/fake_useragent/__init__.py', '.venv/lib/python3.11/site-packages/ddgs/dht/libp2p_client.py', '.venv/lib/python3.11/site-packages/ddgs/dht/cache.py', '.venv/lib/python3.11/site-packages/brotli.py', '.venv/lib/python3.11/site-packages/socksio/_types.py', '.venv/lib/python3.11/site-packages/lxml/includes/libxslt/__init__.py', '.venv/lib/python3.11/site-packages/lxml/html/_diffcommand.py', '.venv/lib/python3.11/site-packages/ddgs/engines/startpage.py', '.venv/lib/python3.11/site-packages/ddgs/engines/google.py', '.venv/lib/python3.11/site-packages/lxml/html/usedoctest.py', '.venv/lib/python3.11/site-packages/ddgs/dht/types.py', '.venv/lib/python3.11/site-packages/socksio/compat.py', '.venv/lib/python3.11/site-packages/socksio/exceptions.py', '.venv/lib/python3.11/site-packages/lxml/html/_html5builder.py', '.venv/lib/python3.11/site-packages/lxml/html/html5parser.py', '.venv/lib/python3.11/site-packages/fake_useragent/get_version.py', '.venv/lib/python3.11/site-packages/lxml/__init__.py', '.venv/lib/python3.11/site-packages/ddgs/cli.py', '.venv/lib/python3.11/site-packages/ddgs/results.py', '.venv/lib/python3.11/site-packages/ddgs/engines/yandex.py', '.venv/lib/python3.11/site-packages/ddgs/engines/duckduckgo_images.py', '.venv/lib/python3.11/site-packages/ddgs/engines/yahoo.py', '.venv/lib/python3.11/site-packages/ddgs/engines/duckduckgo_news.py', '.venv/lib/python3.11/site-packages/ddgs/engines/duckduckgo.py', '.venv/lib/python3.11/site-packages/socksio/__init__.py', '.venv/lib/python3.11/site-packages/lxml/isoschematron/__init__.py', '.venv/lib/python3.11/site-packages/lxml/html/soupparser.py', '.venv/lib/python3.11/site-packages/socksio/socks4.py', '.venv/lib/python3.11/site-packages/lxml/includes/libxml/__init__.py', '.venv/lib/python3.11/site-packages/lxml/usedoctest.py', '.venv/lib/python3.11/site-packages/ddgs/engines/wikipedia.py', '.venv/lib/python3.11/site-packages/lxml/_elementpath.py', '.venv/lib/python3.11/site-packages/lxml/html/builder.py', '.venv/lib/python3.11/site-packages/lxml/pyclasslookup.py', '.venv/lib/python3.11/site-packages/ddgs/api_server/api.py', '.venv/lib/python3.11/site-packages/lxml/html/ElementSoup.py', '.venv/lib/python3.11/site-packages/ddgs/engines/bing_news.py', '.venv/lib/python3.11/site-packages/ddgs/engines/bing.py', '.venv/lib/python3.11/site-packages/ddgs/utils.py', '.venv/lib/python3.11/site-packages/ddgs/engines/mojeek.py', '.venv/lib/python3.11/site-packages/lxml/doctestcompare.py', '.venv/lib/python3.11/site-packages/ddgs/engines/__init__.py', '.venv/lib/python3.11/site-packages/lxml/includes/libexslt/__init__.py', '.venv/lib/python3.11/site-packages/lxml/html/_setmixin.py', '.venv/lib/python3.11/site-packages/ddgs/dht/__init__.py', '.venv/lib/python3.11/site-packages/fake_useragent/log.py', '.venv/lib/python3.11/site-packages/ddgs/__init__.py', '.venv/lib/python3.11/site-packages/ddgs/engines/annasarchive.py', '.venv/lib/python3.11/site-packages/lxml/html/_difflib.py', '.venv/lib/python3.11/site-packages/fake_useragent/utils.py', '.venv/lib/python3.11/site-packages/fake_useragent/errors.py', '.venv/lib/python3.11/site-packages/ddgs/api_server/dht_service.py', '.venv/lib/python3.11/site-packages/ddgs/api_server/mcp.py', '.venv/lib/python3.11/site-packages/lxml/builder.py', '.venv/lib/python3.11/site-packages/ddgs/engines/bing_images.py', '.venv/lib/python3.11/site-packages/lxml/html/formfill.py', '.venv/lib/python3.11/site-packages/socksio/socks5.py', '.venv/lib/python3.11/site-packages/ddgs/api_server/__init__.py', '.venv/lib/python3.11/site-packages/lxml/html/clean.py', '.venv/lib/python3.11/site-packages/ddgs/exceptions.py', '.venv/lib/python3.11/site-packages/ddgs/engines/brave.py', '.venv/lib/python3.11/site-packages/lxml/ElementInclude.py', '.venv/lib/python3.11/site-packages/lxml/cssselect.py', '.venv/lib/python3.11/site-packages/ddgs/http_client.py', '.venv/lib/python3.11/site-packages/lxml/includes/extlibs/__init__.py', '.venv/lib/python3.11/site-packages/fake_useragent/fake.py', '.venv/lib/python3.11/site-packages/lxml/sax.py', '.venv/lib/python3.11/site-packages/lxml/includes/__init__.py', '.venv/lib/python3.11/site-packages/ddgs/engines/grokipedia.py', '.venv/lib/python3.11/site-packages/ddgs/ddgs.py', '.venv/lib/python3.11/site-packages/ddgs/similarity.py', '.venv/lib/python3.11/site-packages/ddgs/engines/duckduckgo_videos.py', '.venv/lib/python3.11/site-packages/socksio/utils.py', '.venv/lib/python3.11/site-packages/primp/__init__.py', '.venv/lib/python3.11/site-packages/lxml/html/defs.py', '.venv/lib/python3.11/site-packages/ddgs/http_client2.py', '.venv/lib/python3.11/site-packages/ddgs/base.py'. Reloading...
-INFO:     Shutting down
-INFO:     Waiting for application shutdown.
-INFO:     Application shutdown complete.
-INFO:     Finished server process [19007]
-INFO:     Started server process [19049]
-INFO:     Waiting for application startup.
-INFO:     Application startup complete.
-INFO:     127.0.0.1:54924 - "GET / HTTP/1.1" 200 OK
-INFO:     127.0.0.1:54924 - "GET /static/styles.css HTTP/1.1" 200 OK
-INFO:     127.0.0.1:54924 - "GET /favicon.ico HTTP/1.1" 404 Not Found
-INFO:     127.0.0.1:54924 - "POST /chat HTTP/1.1" 200 OK
-2026-07-04 22:53:35,151 [INFO] openbox_agent: Creating OpenBox governed handler for session obx-9f4706f7
-2026-07-04 22:53:36,241 [INFO] openbox_blocks.config: OpenBox API key validated successfully
-2026-07-04 22:53:36,242 [INFO] openbox_blocks.config: OpenBox LangGraph SDK initialized with API URL: https://core.openbox.ai
-2026-07-04 22:53:36,243 [INFO] openbox_blocks.otel_setup: Ignoring URLs with prefixes: {'https://core.openbox.ai', 'pubnub.com', 'pndsn.com', 'config.blocks.ai'}
-2026-07-04 22:53:36,243 [INFO] openbox_blocks.hook_governance: Hook-level governance configured
-2026-07-04 22:53:36,243 [INFO] openbox_blocks.db_governance_hooks: DB governance hooks configured
-2026-07-04 22:53:36,244 [INFO] openbox_blocks.otel_setup: Registered WorkflowSpanProcessor with OTel TracerProvider
-2026-07-04 22:53:36,350 [INFO] openbox_blocks.otel_setup: Instrumented: requests
-2026-07-04 22:53:36,360 [INFO] openbox_blocks.otel_setup: Instrumented: httpx
-2026-07-04 22:53:36,369 [INFO] openbox_blocks.otel_setup: Instrumented: urllib3
-2026-07-04 22:53:36,374 [INFO] openbox_blocks.otel_setup: Instrumented: urllib
-2026-07-04 22:53:36,374 [INFO] openbox_blocks.http_governance_hooks: Patched httpx for body capture
-2026-07-04 22:53:36,374 [INFO] openbox_blocks.otel_setup: OpenTelemetry HTTP instrumentation complete. Instrumented: ['requests', 'httpx', 'urllib3', 'urllib']
-2026-07-04 22:53:36,414 [INFO] openbox_blocks.otel_setup: Instrumented: sqlite3
-2026-07-04 22:53:36,420 [INFO] openbox_blocks.db_governance_hooks: CursorTracer patched with governance hooks (all dbapi libs)
-2026-07-04 22:53:36,420 [INFO] openbox_blocks.otel_setup: CursorTracer governance hooks installed for dbapi libs
-2026-07-04 22:53:36,420 [INFO] openbox_blocks.otel_setup: Database instrumentation complete. Instrumented: ['sqlite3']
-2026-07-04 22:53:36,420 [INFO] openbox_blocks.otel_setup: OpenTelemetry governance setup complete. Instrumented: ['requests', 'httpx', 'urllib3', 'urllib', 'sqlite3']
-2026-07-04 22:53:36,421 [INFO] openbox_agent: New governed session created: obx-9f4706f7
-2026-07-04 22:53:36,425 [INFO] openbox_agent: Session=obx-9f4706f7 turn=1 message='hi'
-2026-07-04 22:53:38,389 [INFO] httpx: HTTP Request: POST https://core.openbox.ai/api/v1/governance/evaluate "HTTP/1.1 200 OK"
-2026-07-04 22:53:39,725 [INFO] httpx: HTTP Request: POST https://core.openbox.ai/api/v1/governance/evaluate "HTTP/1.1 200 OK"
-2026-07-04 22:53:40,839 [INFO] httpx: HTTP Request: POST https://core.openbox.ai/api/v1/governance/evaluate "HTTP/1.1 200 OK"
-2026-07-04 22:53:43,652 [INFO] httpx: HTTP Request: POST https://core.openbox.ai/api/v1/governance/evaluate "HTTP/1.1 200 OK"
-2026-07-04 22:53:45,209 [INFO] httpx: HTTP Request: POST https://api.openai.com/v1/responses "HTTP/1.1 200 OK"
-2026-07-04 22:53:46,692 [INFO] httpx: HTTP Request: POST https://core.openbox.ai/api/v1/governance/evaluate "HTTP/1.1 200 OK"
-2026-07-04 22:53:47,859 [INFO] httpx: HTTP Request: POST https://core.openbox.ai/api/v1/governance/evaluate "HTTP/1.1 200 OK"
-2026-07-04 22:53:48,908 [INFO] httpx: HTTP Request: POST https://core.openbox.ai/api/v1/governance/evaluate "HTTP/1.1 200 OK"
-2026-07-04 22:53:48,909 [INFO] openbox_web: [ui] Session=obx-9f4706f7 turn=1 verdict=allow
-INFO:     127.0.0.1:54925 - "POST /chat HTTP/1.1" 200 OK
-2026-07-04 22:54:25,047 [INFO] openbox_agent: Session=obx-9f4706f7 turn=2 message='use the web tool'
-2026-07-04 22:54:26,856 [INFO] httpx: HTTP Request: POST https://core.openbox.ai/api/v1/governance/evaluate "HTTP/1.1 200 OK"
-2026-07-04 22:54:27,815 [INFO] httpx: HTTP Request: POST https://core.openbox.ai/api/v1/governance/evaluate "HTTP/1.1 200 OK"
-2026-07-04 22:54:28,686 [INFO] httpx: HTTP Request: POST https://core.openbox.ai/api/v1/governance/evaluate "HTTP/1.1 200 OK"
-2026-07-04 22:54:30,516 [INFO] httpx: HTTP Request: POST https://core.openbox.ai/api/v1/governance/evaluate "HTTP/1.1 200 OK"
-2026-07-04 22:54:31,252 [INFO] httpx: HTTP Request: POST https://api.openai.com/v1/responses "HTTP/1.1 200 OK"
-2026-07-04 22:54:32,477 [INFO] httpx: HTTP Request: POST https://core.openbox.ai/api/v1/governance/evaluate "HTTP/1.1 200 OK"
-2026-07-04 22:54:33,586 [INFO] httpx: HTTP Request: POST https://core.openbox.ai/api/v1/governance/evaluate "HTTP/1.1 200 OK"
-2026-07-04 22:54:34,631 [INFO] httpx: HTTP Request: POST https://core.openbox.ai/api/v1/governance/evaluate "HTTP/1.1 200 OK"
-2026-07-04 22:54:34,632 [INFO] openbox_web: [ui] Session=obx-9f4706f7 turn=2 verdict=allow
-INFO:     127.0.0.1:63485 - "POST /chat HTTP/1.1" 200 OK
-2026-07-04 23:07:11,141 [INFO] openbox_agent: Session=obx-9f4706f7 turn=3 message='hi'
-2026-07-04 23:07:14,673 [INFO] httpx: HTTP Request: POST https://core.openbox.ai/api/v1/governance/evaluate "HTTP/1.1 200 OK"
-2026-07-04 23:07:17,243 [INFO] httpx: HTTP Request: POST https://core.openbox.ai/api/v1/governance/evaluate "HTTP/1.1 200 OK"
-2026-07-04 23:07:18,359 [INFO] httpx: HTTP Request: POST https://core.openbox.ai/api/v1/governance/evaluate "HTTP/1.1 200 OK"
-2026-07-04 23:07:20,401 [INFO] httpx: HTTP Request: POST https://core.openbox.ai/api/v1/governance/evaluate "HTTP/1.1 200 OK"
-2026-07-04 23:07:21,950 [INFO] httpx: HTTP Request: POST https://api.openai.com/v1/responses "HTTP/1.1 200 OK"
-2026-07-04 23:07:23,087 [INFO] httpx: HTTP Request: POST https://core.openbox.ai/api/v1/governance/evaluate "HTTP/1.1 200 OK"
-2026-07-04 23:07:24,342 [INFO] httpx: HTTP Request: POST https://core.openbox.ai/api/v1/governance/evaluate "HTTP/1.1 200 OK"
-2026-07-04 23:07:25,543 [INFO] httpx: HTTP Request: POST https://core.openbox.ai/api/v1/governance/evaluate "HTTP/1.1 200 OK"
-2026-07-04 23:07:25,545 [INFO] openbox_web: [ui] Session=obx-9f4706f7 turn=3 verdict=allow
-INFO:     127.0.0.1:63810 - "POST /chat HTTP/1.1" 200 OK
-2026-07-04 23:07:42,666 [INFO] openbox_agent: Session=obx-9f4706f7 turn=4 message='use the webtool to search for the capital of france?'
-2026-07-04 23:07:44,910 [INFO] httpx: HTTP Request: POST https://core.openbox.ai/api/v1/governance/evaluate "HTTP/1.1 200 OK"
-2026-07-04 23:07:46,278 [INFO] httpx: HTTP Request: POST https://core.openbox.ai/api/v1/governance/evaluate "HTTP/1.1 200 OK"
-2026-07-04 23:07:47,541 [INFO] httpx: HTTP Request: POST https://core.openbox.ai/api/v1/governance/evaluate "HTTP/1.1 200 OK"
-2026-07-04 23:07:50,288 [INFO] httpx: HTTP Request: POST https://core.openbox.ai/api/v1/governance/evaluate "HTTP/1.1 200 OK"
-2026-07-04 23:07:51,775 [INFO] httpx: HTTP Request: POST https://api.openai.com/v1/responses "HTTP/1.1 200 OK"
-2026-07-04 23:07:53,061 [INFO] httpx: HTTP Request: POST https://core.openbox.ai/api/v1/governance/evaluate "HTTP/1.1 200 OK"
-2026-07-04 23:07:55,020 [INFO] httpx: HTTP Request: POST https://core.openbox.ai/api/v1/governance/evaluate "HTTP/1.1 200 OK"
-2026-07-04 23:07:55,087 [INFO] httpx: HTTP Request: POST https://core.openbox.ai/api/v1/governance/evaluate "HTTP/1.1 200 OK"
-2026-07-04 23:07:55,929 [INFO] httpx: HTTP Request: POST https://core.openbox.ai/api/v1/governance/evaluate "HTTP/1.1 200 OK"
-2026-07-04 23:07:56,048 [INFO] httpx: HTTP Request: GET https://html.duckduckgo.com/html/?q=capital+of+France "HTTP/1.1 200 OK"
-2026-07-04 23:07:57,203 [INFO] httpx: HTTP Request: POST https://core.openbox.ai/api/v1/governance/evaluate "HTTP/1.1 200 OK"
-2026-07-04 23:07:59,073 [INFO] httpx: HTTP Request: POST https://core.openbox.ai/api/v1/governance/evaluate "HTTP/1.1 200 OK"
-2026-07-04 23:08:01,450 [INFO] httpx: HTTP Request: POST https://core.openbox.ai/api/v1/governance/evaluate "HTTP/1.1 200 OK"
-2026-07-04 23:08:03,362 [INFO] httpx: HTTP Request: POST https://core.openbox.ai/api/v1/governance/evaluate "HTTP/1.1 200 OK"
-2026-07-04 23:08:04,169 [INFO] httpx: HTTP Request: POST https://api.openai.com/v1/responses "HTTP/1.1 200 OK"
-2026-07-04 23:08:05,535 [INFO] httpx: HTTP Request: POST https://core.openbox.ai/api/v1/governance/evaluate "HTTP/1.1 200 OK"
-2026-07-04 23:08:08,782 [INFO] httpx: HTTP Request: POST https://core.openbox.ai/api/v1/governance/evaluate "HTTP/1.1 200 OK"
-2026-07-04 23:08:09,889 [INFO] httpx: HTTP Request: POST https://core.openbox.ai/api/v1/governance/evaluate "HTTP/1.1 200 OK"
-2026-07-04 23:08:09,892 [INFO] openbox_web: [ui] Session=obx-9f4706f7 turn=4 verdict=allow
-2026-07-04 23:28:48,777 [INFO] watchfiles.main: 7 changes detected
-2026-07-04 23:29:13,201 [INFO] watchfiles.main: 10 changes detected
-2026-07-04 23:29:37,058 [INFO] watchfiles.main: 11 changes detected
-2026-07-04 23:29:37,414 [INFO] watchfiles.main: 81 changes detected
+INFO:     127.0.0.1:55520 - "GET /health HTTP/1.1" 200 OK

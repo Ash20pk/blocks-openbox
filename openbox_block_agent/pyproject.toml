@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "openbox_block_agent"
+version = "1.0.0"
+description = "openbox_block_agent agent"
+requires-python = ">=3.11"
+dependencies = [
+    "blocks-network",
+    "langgraph>=0.2",
+    "langchain-core>=0.3",
+    "langchain-openai>=0.1",
+    "openbox-blocks-sdk @ file:///Users/ash/blocks-openbox/openbox-blocks-sdk",
+    "python-dotenv>=1.0.0",
+    "fastapi>=0.111.0",
+    "uvicorn[standard]>=0.30.0",
+]
+
+[tool.setuptools]
+py-modules = ["openbox_agent", "handler", "server"]

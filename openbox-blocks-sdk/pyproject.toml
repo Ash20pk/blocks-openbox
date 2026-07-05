@@ -1,0 +1,38 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "openbox-blocks-sdk"
+version = "0.1.0"
+description = "OpenBox governance for LangGraph agents running on Blocks Network"
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.11"
+dependencies = [
+    "cryptography>=42.0.0",
+    "httpx>=0.27.0",
+    "langchain-core>=1.3.3",
+    "langgraph>=0.2.0",
+    "blocks-network",
+    "opentelemetry-api>=1.20.0",
+    "opentelemetry-sdk>=1.20.0",
+    "opentelemetry-instrumentation-requests>=0.41b0",
+    "opentelemetry-instrumentation-httpx>=0.41b0",
+    "opentelemetry-instrumentation-urllib3>=0.41b0",
+    "opentelemetry-instrumentation-urllib>=0.41b0",
+    "opentelemetry-instrumentation-sqlite3>=0.41b0",
+    "opentelemetry-instrumentation-psycopg2>=0.41b0",
+    "opentelemetry-instrumentation-asyncpg>=0.41b0",
+    "opentelemetry-instrumentation-mysql>=0.41b0",
+    "opentelemetry-instrumentation-pymysql>=0.41b0",
+    "opentelemetry-instrumentation-pymongo>=0.41b0",
+    "opentelemetry-instrumentation-redis>=0.41b0",
+    "opentelemetry-instrumentation-sqlalchemy>=0.41b0",
+]
+
+[tool.setuptools.packages.find]
+include = ["openbox_blocks*"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"

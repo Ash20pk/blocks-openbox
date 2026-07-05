@@ -3,10 +3,8 @@ from __future__ import annotations
 import asyncio
 import json
 import logging
-import os
 from pathlib import Path
 from typing import Any, Dict, Optional
-import time
 
 from dotenv import load_dotenv
 from fastapi import FastAPI, HTTPException
@@ -14,14 +12,12 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
-from langchain_core.messages import HumanMessage
-from opentelemetry import trace
 
 # Load environment variables
 load_dotenv()
 
-# Reuse governed session logic from the existing handler
-from handler import _get_or_create_session, _new_session_id  # noqa: E402
+# Governed core — no Blocks Network dependency
+from openbox_agent import run_turn  # noqa: E402
 
 
 log = logging.getLogger("openbox_web")
@@ -31,7 +27,6 @@ BASE_DIR = Path(__file__).parent
 WEB_DIR = BASE_DIR / "web"
 
 app = FastAPI(title="OpenBox Governed Chat — Local UI")
-_tracer = trace.get_tracer("openbox_blocks_agent")
 
 # CORS (allow local testing from browser)
 app.add_middleware(
@@ -61,20 +56,6 @@ async def health() -> Dict[str, Any]:
     return {"ok": True}
 
 
-def _extract_reply(result: Dict[str, Any]) -> str:
-    messages = result.get("messages", [])
-    reply: str = ""
-    if messages:
-        last = messages[-1]
-        reply = last.content if hasattr(last, "content") else str(last)
-        if isinstance(reply, list):
-            reply = " ".join(
-                p.get("text", "") if isinstance(p, dict) else str(p)
-                for p in reply
-            )
-    return reply
-
-
 @app.post("/chat")
 async def chat(req: ChatIn) -> StreamingResponse:
     text = (req.text or "").strip()
@@ -82,32 +63,6 @@ async def chat(req: ChatIn) -> StreamingResponse:
         raise HTTPException(status_code=400, detail="Missing 'text' in request body")
 
     incoming_session_id = (req.sessionId or "").strip() or None
-
-    # Resolve or mint sessionId (thread_id)
-    if incoming_session_id:
-        session_id = incoming_session_id
-    else:
-        session_id = _new_session_id(task_id=None)
-
-    # Create or reuse governed handler for this session
-    session = await _get_or_create_session(session_id)
-    session["turns"] += 1
-    turn = session["turns"]
-    turn_t0 = time.monotonic()
-
-    log.info("[ui] Session=%s turn=%d message=%r", session_id, turn, text[:80] + ("…" if len(text) > 80 else ""))
-
-    governed = session["handler"]
-
-    # Custom span to mark incoming user signal
-    with _tracer.start_as_current_span("SignalReceived") as span:
-        span.set_attribute("openbox.event_type", "SignalReceived")
-        span.set_attribute("activity", "user_prompt")
-        span.set_attribute("session.id", session_id)
-        span.set_attribute("turn", turn)
-        span.set_attribute("message.length", len(text))
-        preview = text if len(text) <= 200 else text[:200] + "…"
-        span.set_attribute("message.preview", preview)
 
     # Server-Sent Events: stream interim governance status (e.g. approval
     # pending) to the UI, then the final reply. This keeps a single open
@@ -119,32 +74,14 @@ async def chat(req: ChatIn) -> StreamingResponse:
 
     async def run() -> None:
         try:
-            result = await governed.ainvoke(
-                {"messages": [HumanMessage(content=text)]},
-                config={"configurable": {"thread_id": session_id}},
-                status_cb=status_cb,
+            result = await run_turn(incoming_session_id, text, status_cb=status_cb)
+            log.info(
+                "[ui] Session=%s turn=%d verdict=%s",
+                result.get("sessionId"), result.get("turn"), result.get("verdict"),
             )
-            reply = _extract_reply(result)
-            blocked = bool(result.get("openbox_blocked"))
-            verdict = result.get("openbox_verdict")
-            reason = result.get("openbox_reason")
-            turn_time_ms = int((time.monotonic() - turn_t0) * 1000)
-            session["last_turn_at"] = __import__("datetime").datetime.now(
-                __import__("datetime").timezone.utc
-            ).isoformat()
-            await queue.put({
-                "kind": "final",
-                "ok": True,
-                "reply": reply,
-                "blocked": blocked,
-                "verdict": verdict,
-                "reason": reason,
-                "sessionId": session_id,
-                "turn": turn,
-                "turn_time_ms": turn_time_ms,
-            })
+            await queue.put({"kind": "final", **result})
         except Exception as exc:  # noqa: BLE001
-            log.exception("[ui] Session=%s turn=%d error: %s", session_id, turn, exc)
+            log.exception("[ui] error: %s", exc)
             await queue.put({"kind": "error", "error": str(exc) or "Internal error"})
         finally:
             await queue.put(None)  # sentinel

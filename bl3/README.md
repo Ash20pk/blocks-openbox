@@ -1,12 +1,10 @@
 # OpenBox Governed Chat Agent — Blocks Network
 
 A LangGraph-powered chat agent running on the **Blocks Network** with full
-**OpenBox governance** wrapping every session.
-
-Every LLM call, tool invocation, and conversation turn is:
-- Traced and audited through OpenBox Core
-- Policy-evaluated (block / allow / redact / HITL)
-- Surfaced in the OpenBox dashboard as a complete governance span
+**OpenBox governance** wrapping every session, built on
+[`openbox-blocks-sdk`](../openbox-blocks-sdk) — an owned, vendored SDK (see
+that package's README for architecture + a gap analysis against the OpenBox
+Temporal SDK).
 
 ---
 
@@ -16,75 +14,46 @@ Every LLM call, tool invocation, and conversation turn is:
 Blocks Network
     │
     ▼  handler(task, ctx)
-┌─────────────────────────────────────────────────────┐
-│  handler.py                                         │
-│                                                     │
-│  Parse Blocks request (text + sessionId)            │
-│       │                                             │
-│       ▼                                             │
-│  OpenBox Governed Handler  ──► OpenBox Core         │
-│  (create_openbox_graph_handler)    (spans/verdicts) │
-│       │                                             │
-│       ▼                                             │
-│  LangGraph ReAct Agent                              │
-│    ├── gpt-4o-mini (LLM)                            │
-│    ├── get_current_time  (tool)                     │
-│    ├── calculate         (tool)                     │
-│    └── get_agent_info    (tool)                     │
-│                                                     │
-│  Return JSON artifact → Blocks Network              │
-└─────────────────────────────────────────────────────┘
+┌───────────────────────────────────────────────────────────────────┐
+│  handler.py — thin Blocks adapter                                 │
+│    │                                                               │
+│    ▼  wrapped by create_openbox_blocks_handler()                  │
+│  OpenBoxBlocksHandler   ──────────────────────────►  OpenBox Core  │
+│  (governs the Blocks task boundary:                  (WorkflowStarted/│
+│   pre-screen, hook attribution,                       Completed for │
+│   WorkflowStarted/Completed per task)                  the task)   │
+│    │                                                               │
+│    ▼  parses task → (text, sessionId), calls run_turn()           │
+│  openbox_agent.py — governed core                                  │
+│    │                                                               │
+│    ▼  governed.ainvoke(..., workflow_id=session_id, run_id=session_id) │
+│  OpenBoxLangGraphHandler  ────────────────────────►  OpenBox Core  │
+│  (governs the conversation:                          (WorkflowStarted/│
+│   one persistent workflow per session,                Completed for │
+│   ActivityStarted/Completed per turn)                  the session)│
+│    │                                                               │
+│    ▼                                                               │
+│  LangGraph ReAct Agent                                             │
+│    ├── gpt-4o-mini (LLM, via OpenAI Responses API)                 │
+│    ├── get_current_time  (tool)                                   │
+│    ├── calculate         (tool)                                   │
+│    └── get_agent_info    (tool)                                   │
+│                                                                     │
+│  Return JSON artifact → Blocks Network                             │
+└───────────────────────────────────────────────────────────────────┘
 ```
 
----
+Two independent governance layers are active on every request:
+- **Blocks task boundary** (`handler.py` → `OpenBoxBlocksHandler`) — one
+  workflow per incoming network request, including requests that fail before
+  ever reaching the agent.
+- **Conversation** (`openbox_agent.py` → `OpenBoxLangGraphHandler`) — one
+  persistent workflow per chat session, spanning every turn.
 
-## End-to-end flow (local UI and Blocks Playground)
-
-### Local web UI (terminal)
-
-Flow
-
-```
-Browser (web/index.html)
-   → FastAPI server (server.py)  POST /chat
-   → Session resolver (_get_or_create_session)
-   → OpenBox-governed LangGraph handler (.ainvoke)
-   → OpenBox Core (policies, guardrails, HITL)
-   → OpenAI (ChatOpenAI via Responses API)
-   → Back to server → JSON → Browser reply
-```
-
-Run locally
-
-```bash
-python server.py
-# open http://127.0.0.1:8000
-```
-
-What you’ll see
-
-- One WorkflowStarted per session and a single SignalReceived on the first user message.
-- For each message: one ActivityStarted with exactly two llm_completion spans (started + 200 completed), then ActivityCompleted.
-- If a rule returns REQUIRE_APPROVAL, the request waits until you approve in the OpenBox Console, then the reply appears.
-- If a rule BLOCKs, the LLM call is skipped and the UI shows a blocked outcome.
-
-API call example (bypasses the UI)
-
-```bash
-curl -X POST http://127.0.0.1:8000/chat \
-  -H "Content-Type: application/json" \
-  -d '{"text": "Tell me a fun fact about Mars."}'
-```
-
-### OpenBox governance layers active on every turn
-
-| Layer | What is intercepted | OpenBox event |
-|-------|---------------------|---------------|
-| 1 — LangGraph stream | Every chain start/end | `WorkflowStarted` / `WorkflowCompleted` |
-| 1 — LangGraph stream | Every LLM prompt | `LLMStarted` / `LLMCompleted` |
-| 1 — LangGraph stream | Every tool call | `ActivityStarted` / `ActivityCompleted` |
-| 2 — HTTP hook | Any outbound HTTP from tools | `BehaviorRule` (AGE) evaluation |
-| 3 — Activity context | Trace → activity_id mapping | Links hook spans to tool calls |
+`openbox_agent.py` has no Blocks Network dependency — it's a plain
+`run_turn(session_id, text) -> dict` function. `handler.py` (Blocks),
+`server.py` (local FastAPI + web UI), and `trigger.py` (CLI smoke test) are
+all thin transport adapters over it.
 
 ---
 
@@ -93,37 +62,41 @@ curl -X POST http://127.0.0.1:8000/chat \
 ### 1. Prerequisites
 
 - Python 3.11+
-- Node.js 22+ (for Blocks CLI)
+- Node.js 22+ (for the Blocks CLI)
 - A Blocks Network account: https://blocks.ai
-- OpenBox account + agent DID already created (credentials in `.env`)
+- An OpenBox account + agent DID: https://dashboard.openbox.ai
+- A real OpenAI API key (`sk-...` from https://platform.openai.com/api-keys —
+  **not** an OpenBox key; the two are easy to mix up if credentials are
+  copy-pasted from a shared template)
 
-### 2. Install Blocks CLI
+### 2. Install the Blocks CLI
 
 ```bash
 npm install -g @blocks-network/cli
 blocks --version
 ```
 
-### 3. Create a virtual environment & install deps
+### 3. Create a virtual environment & install dependencies
 
 ```bash
-cd openbox-governed-blocks-agent
-python3 -m venv .venv
-source .venv/bin/activate   # Windows: .venv\Scripts\activate
-
-pip install -e .
+cd bl3
+python3.11 -m venv .venv
+source .venv/bin/activate
+pip install -e .            # pulls in ../openbox-blocks-sdk via local path
 pip install blocks-network --upgrade
 ```
 
 ### 4. Configure credentials
 
-Edit `.env` — fill in your `BLOCKS_API_KEY`:
+Edit `.env`:
 
 ```bash
 blocks login --write-env   # writes BLOCKS_API_KEY into .env automatically
 ```
 
-The OpenBox credentials are already pre-filled in `.env`.
+Fill in `OPENBOX_URL`, `OPENBOX_API_KEY`, `OPENBOX_AGENT_DID`,
+`OPENBOX_AGENT_PRIVATE_KEY` from your OpenBox dashboard, and `OPENAI_API_KEY`
+from OpenAI directly.
 
 ### 5. Test locally (no Blocks transport needed)
 
@@ -131,103 +104,137 @@ The OpenBox credentials are already pre-filled in `.env`.
 python trigger.py
 ```
 
-This runs a 4-turn conversation through the governed handler directly
-and prints governance span confirmation. Check your OpenBox dashboard
-at https://dashboard.openbox.ai to see the spans arrive.
+Runs a 4-turn conversation directly through `openbox_agent.run_turn()` and
+prints governance confirmation for each turn. Check
+https://dashboard.openbox.ai for the spans — you should see one workflow
+for the whole conversation (not one per turn).
+
+### 6. Test the local web UI
+
+```bash
+python server.py   # http://127.0.0.1:8000
+```
+
+Streams interim status (e.g. "waiting for OpenBox approval") over SSE while
+a HITL approval is pending, then the final reply.
+
+---
+
+## Registering a new agent on Blocks Network
+
+`blocks register` publishes `identity.agentName` from `agent-card.json` —
+**agent names are global across the network**, so if you're starting from a
+shared template, that name is very likely already claimed by someone else.
+Steps, including the gotchas hit while setting this up:
+
+### 1. Scaffold a fresh project
+
+```bash
+cd ..   # parent of bl3
+blocks init my_agent_name --mode provider --language python -y
+cd my_agent_name
+```
+
+`identity.agentName` must be **alphanumeric + underscores only** (no
+hyphens) and must not collide with an existing agent on the network —
+`blocks init <name>` uses `<name>` verbatim for both the folder and the
+agent name, so pick something already unique to you.
+
+### 2. Bring in the governed core
+
+```bash
+cp ../bl3/openbox_agent.py .
+cp ../bl3/handler.py .
+cp ../bl3/agent-card.json .   # richer io schema than the generated stub
+cp ../bl3/trigger.py .
+cp -r ../bl3/web . && cp ../bl3/server.py .   # optional, for the local UI
+```
+
+Then fix `agent-card.json`'s `identity.agentName` / `displayName` /
+`provider.organization` to match the name you picked in step 1 — the copied
+file still has the old one.
+
+### 3. Credentials, dependencies, install
+
+Copy `.env` values over (`OPENBOX_URL`, `OPENBOX_API_KEY`,
+`OPENBOX_AGENT_DID`, `OPENBOX_AGENT_PRIVATE_KEY`, `OPENAI_API_KEY`), run
+`blocks login --write-env` to get a fresh `BLOCKS_API_KEY` under your
+account, then set up the venv same as steps 2–3 above (this project's
+`pyproject.toml` needs `langgraph`, `langchain-openai`,
+`openbox-blocks-sdk @ file:///path/to/openbox-blocks-sdk`, `python-dotenv`,
+and `blocks-network` — see `bl3/pyproject.toml` for the exact list).
+
+### 4. Validate, register, run
+
+```bash
+blocks check      # validates agent-card.json + handler — run from inside the project dir
+blocks register --org-name "Your Org Name"   # --org-name avoids an interactive prompt
+blocks run
+```
+
+`blocks register`/`blocks run` take **no path argument** when run from
+inside the project directory — passing the directory name explicitly (e.g.
+`blocks register my_agent_name` from the parent dir) can trip up path
+resolution; `blocks register .` also works if you need an explicit target.
+
+### 5. Test against the live registered agent
+
+The consumer-side `text_part()` helper defaults to `part_id="text"`, but
+this agent's `agent-card.json` declares its input part id as `"message"` —
+pass it explicitly or the RPC layer rejects the call with `Unknown partId`:
+
+```python
+from blocks_network import TaskClient, text_part
+import json, os
+
+client = TaskClient.create(billing_mode="free", api_key=os.environ["BLOCKS_API_KEY"])
+session = client.send_message(
+    agent_name="my_agent_name",
+    request_parts=[text_part(json.dumps({"text": "Hello!"}), part_id="message")],
+)
+terminal = session.wait_for_terminal(timeout=30)
+for ref in session.list_artifacts():
+    print(session.download_artifact(ref).data)
+```
 
 ---
 
 ## Deploying to Blocks Playground
 
-### Register the agent
-
-From the repo root, target the `bl3` folder (which contains `agent-card.json`):
-
 ```bash
-blocks register bl3
-```
-
-This validates `bl3/agent-card.json` and registers `openbox_governed_chat`
-on the Blocks Network.
-
-### Run the agent (Blocks Playground)
-
-```bash
-blocks run bl3
-```
-
-The agent is now live on the Blocks Network. Any consumer can send it
-tasks via the Blocks protocol. Every session will be governed by OpenBox.
-
-### Publish (make public)
-
-```bash
-blocks publish bl3
-```
-
-### Playground flow
-
-```
-Blocks Client
-   → Blocks Network (request → bl3/handler.py)
-   → Session resolver (_get_or_create_session)
-   → OpenBox-governed LangGraph handler (.ainvoke)
-   → OpenBox Core (policies, guardrails, HITL)
-   → OpenAI (ChatOpenAI via Responses API)
-   → Response artifact → Blocks Client
+blocks register .   # validates agent-card.json, registers privately + free
+blocks run           # live — listens on PubNub, no ports to open
+blocks publish        # later: make public or set pricing
 ```
 
 ---
 
 ## Session management
 
-Sessions are keyed by `sessionId` (the LangGraph `thread_id`).
-
-- **First turn**: omit `sessionId` — the agent mints a new one and returns it
-  in the artifact.
-- **Follow-up turns**: pass `sessionId` from the previous artifact to continue
-  the same governed session.
-
-Example consumer input:
+Sessions are keyed by `sessionId` — omit it on the first turn to mint one,
+pass it back on every subsequent turn to continue the same governed session:
 
 ```json
 { "text": "Hello!" }
 ```
-
-Example artifact returned:
-
-```json
-{
-  "ok": true,
-  "reply": "Hi! I'm an OpenBox governed chat agent...",
-  "sessionId": "obx-abc12345",
-  "turn": 1,
-  "governance": {
-    "governed": true,
-    "agent_did": "did:aip:3d411613-e132-5093-a037-367d55aedd4d",
-    "openbox_url": "https://core.openbox.ai",
-    "span_sent": true
-  }
-}
-```
-
-Second turn:
-
 ```json
 { "text": "What time is it?", "sessionId": "obx-abc12345" }
 ```
+
+`sessionId` = LangGraph `thread_id` = OpenBox `workflow_id`, held constant
+across the whole conversation. Sessions live in an in-process dict — for
+production, persist externally (Redis/Postgres) and reconstruct the governed
+handler from the stored thread_id; see `openbox-blocks-sdk`'s README for
+why this matters (durable execution is one of the real gaps vs. the OpenBox
+Temporal SDK).
 
 ---
 
 ## OpenBox Dashboard
 
-After running the agent, go to https://dashboard.openbox.ai and select
-your agent (`openbox_governed_chat`) to see:
-
-- Live governance spans per session
-- LLM prompt guardrail evaluations
-- Tool call policy verdicts
-- Full audit trail per conversation
+https://dashboard.openbox.ai — select `openbox_governed_chat` to see live
+governance spans, LLM prompt guardrail evaluations, tool call policy
+verdicts, and the full audit trail per conversation.
 
 ---
 
@@ -238,6 +245,6 @@ your agent (`openbox_governed_chat`) to see:
 | `BLOCKS_API_KEY` | Blocks Network authentication key |
 | `OPENBOX_URL` | OpenBox Core URL (`https://core.openbox.ai`) |
 | `OPENBOX_API_KEY` | OpenBox API key (`obx_live_...`) |
-| `OPENBOX_AGENT_DID` | Agent DID for signing governance requests |
+| `OPENBOX_AGENT_DID` | Agent DID for signing governance requests (`did:aip:...`) |
 | `OPENBOX_AGENT_PRIVATE_KEY` | Ed25519 private key seed (base64) |
-| `OPENAI_API_KEY` | OpenAI API key for `gpt-4o-mini` |
+| `OPENAI_API_KEY` | OpenAI API key for `gpt-4o-mini` (`sk-...` — not an OpenBox key) |

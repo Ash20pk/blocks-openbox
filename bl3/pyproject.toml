@@ -12,8 +12,8 @@ dependencies = [
     "langchain-core>=0.3",
     "langchain-openai>=0.1",
 
-    # OpenBox LangGraph SDK
-    "openbox-langgraph-sdk-python",
+    # OpenBox governance for LangGraph + Blocks Network — owned/vendored SDK
+    "openbox-blocks-sdk @ file:///Users/ash/blocks-openbox/openbox-blocks-sdk",
 
     # Utilities
     "python-dotenv>=1.0.0",
@@ -24,7 +24,7 @@ dependencies = [
 ]
 
 [tool.setuptools]
-py-modules = ["handler", "responses_model"]
+py-modules = ["openbox_agent", "handler", "responses_model"]
 
 [build-system]
 requires = ["setuptools>=68.0"]

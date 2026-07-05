@@ -1,0 +1,67 @@
+{
+  "identity": {
+    "agentName": "openbox_block_agent",
+    "displayName": "OpenBox Block Agent",
+    "description": "A LangGraph-powered chat agent with full OpenBox governance. Every LLM call, tool invocation, and session is traced and governed through OpenBox — providing trust scoring, audit trails, and policy enforcement.",
+    "version": "1.0.0",
+    "provider": {
+      "organization": "Aswin Kumar"
+    }
+  },
+  "capabilities": {
+    "taskKinds": ["request"]
+  },
+  "io": {
+    "inputs": [
+      {
+        "id": "message",
+        "description": "A chat message. Optionally include a sessionId to continue a previous conversation. OpenBox governance is applied on every turn.",
+        "contentType": "application/json",
+        "required": true,
+        "example": { "text": "What is the capital of France?" },
+        "schema": {
+          "type": "object",
+          "required": ["text"],
+          "properties": {
+            "text": {
+              "type": "string",
+              "title": "Message",
+              "default": "Hello! What can you help me with?"
+            },
+            "sessionId": {
+              "type": "string",
+              "title": "Session ID",
+              "description": "Optional — thread the same session across multiple turns."
+            }
+          }
+        }
+      }
+    ],
+    "outputs": [
+      {
+        "id": "reply",
+        "description": "Agent reply along with sessionId, turn count, and OpenBox governance span info.",
+        "contentType": "application/json",
+        "guaranteed": true
+      }
+    ]
+  },
+  "tags": [
+    {
+      "id": "governed",
+      "name": "OpenBox Governed",
+      "description": "Every session is governed and audited via OpenBox AI governance platform."
+    },
+    {
+      "id": "chat",
+      "name": "LangGraph Chat",
+      "description": "Multi-turn conversational AI powered by LangGraph + OpenAI."
+    }
+  ],
+  "runtime": {
+    "handler": "./handler.py",
+    "handlerExport": "handler",
+    "concurrency": 5,
+    "expectedInstances": 1
+  }
+}

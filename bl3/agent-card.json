@@ -5,7 +5,7 @@
     "description": "A LangGraph-powered chat agent with full OpenBox governance. Every LLM call, tool invocation, and session is traced and governed through OpenBox — providing trust scoring, audit trails, and policy enforcement.",
     "version": "1.0.0",
     "provider": {
-      "organization": "OpenBox.ai / CherryByte Labs"
+      "organization": "OpenBox.ai / OpenBox AI"
     }
   },
   "capabilities": {

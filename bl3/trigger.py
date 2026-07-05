@@ -1,11 +1,10 @@
 """
-Local trigger — send a test task directly to the governed agent handler.
+Local smoke test for the governed core — no Blocks Network dependency.
 
 Run with:
     python trigger.py
 
-This bypasses the Blocks Network transport and calls handler() directly,
-which is useful for verifying that:
+This calls openbox_agent.run_turn() directly, which is useful for verifying:
   1. The LangGraph agent responds correctly.
   2. OpenBox receives governance spans (check your dashboard).
 """
@@ -13,7 +12,6 @@ which is useful for verifying that:
 from __future__ import annotations
 
 import asyncio
-import json
 import os
 import sys
 
@@ -30,29 +28,7 @@ if missing:
     sys.exit(1)
 
 
-from handler import _async_handler  # noqa: E402
-
-
-class _FakePart:
-    """Minimal stand-in for blocks_network.types.RequestPart."""
-    def __init__(self, text: str):
-        self.text = text
-        self.extra: dict = {}
-
-
-class _FakeTask:
-    """Minimal stand-in for blocks_network.types.StartTaskMessage."""
-    def __init__(self, text: str, session_id: str | None = None):
-        payload = {"text": text}
-        if session_id:
-            payload["sessionId"] = session_id
-        self.request_parts = [_FakePart(json.dumps(payload))]
-        self.task_id = "local-test-0001"
-
-
-class _FakeCtx:
-    def report_status(self, msg: str) -> None:
-        print(f"  [status] {msg}")
+from openbox_agent import run_turn  # noqa: E402
 
 
 async def run_conversation():
@@ -69,19 +45,16 @@ async def run_conversation():
         print(f"Turn {i}: {message}")
         print('─'*60)
 
-        task = _FakeTask(message, session_id)
-        result = await _async_handler(task, _FakeCtx())
+        result = await run_turn(session_id, message)
+        session_id = result["sessionId"]
 
-        artifacts = result.get("artifacts", [])
-        if artifacts:
-            payload = json.loads(artifacts[0]["data"])
-            session_id = payload.get("sessionId")
-            print(f"Agent: {payload['reply']}")
-            print(f"Session: {session_id} | Turn: {payload['turn']}")
-            gov = payload.get("governance", {})
-            print(f"Governed: {gov.get('governed')} | Span sent: {gov.get('span_sent')}")
+        if result.get("blocked"):
+            print(f"Blocked: {result.get('reason')}")
         else:
-            print("No artifact returned:", result)
+            print(f"Agent: {result['reply']}")
+        print(f"Session: {session_id} | Turn: {result['turn']}")
+        gov = result.get("governance", {})
+        print(f"Governed: {gov.get('governed')} | Span sent: {gov.get('span_sent')}")
 
     print(f"\n{'═'*60}")
     print("✅ Test complete. Check https://dashboard.openbox.ai for governance spans.")
